@@ -274,6 +274,9 @@ class CorePreferences constructor(private val context: Context) {
 
     /* Call */
 
+    val transferDtmfCode: String
+        get() = config.getString("app", "transfer_dtmf_code", "")!!
+
     var sendEarlyMedia: Boolean
         get() = config.getBool("sip", "outgoing_calls_early_media", false)
         set(value) {

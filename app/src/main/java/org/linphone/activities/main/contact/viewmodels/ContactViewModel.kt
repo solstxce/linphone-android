@@ -83,6 +83,20 @@ class ContactViewModel(friend: Friend) : MessageNotifierViewModel(), ContactData
 
     val hasLongTermPresence = MutableLiveData<Boolean>()
 
+    val dtmfTransferAllowed = MutableLiveData(
+        !corePreferences.transferDtmfCode.isEmpty() && coreContext.core.currentCall != null
+    )
+
+    private val coreListener: CoreListenerStub = object : CoreListenerStub() {
+        override fun onCallStateChanged(
+            core: Core,
+            call: Call,
+            state: Call.State?,
+            message: String
+        ) {
+            dtmfTransferAllowed.value = !corePreferences.transferDtmfCode.isEmpty() && coreContext.core.currentCall != null
+        }
+    }
     private val chatRoomListener = object : ChatRoomListenerStub() {
         override fun onStateChanged(chatRoom: ChatRoom, state: ChatRoom.State) {
             if (state == ChatRoom.State.Created) {
@@ -138,6 +152,14 @@ class ContactViewModel(friend: Friend) : MessageNotifierViewModel(), ContactData
         override fun onSmsInvite(number: String) {
             sendSmsToEvent.value = Event(number)
         }
+
+        override fun transferViaDtmfTo(username: String) {
+            val dtmfs = corePreferences.transferDtmfCode.replace("\${extension}", username)
+            coreContext.core.currentCall?.also { call ->
+                Log.i("Transferring call ${call.callLog.callId} via DTMFs: $dtmfs")
+                call.sendDtmfs(dtmfs)
+            }
+        }
     }
 
     init {
@@ -154,9 +176,11 @@ class ContactViewModel(friend: Friend) : MessageNotifierViewModel(), ContactData
             presenceStatus.value = it.consolidatedPresence
             hasLongTermPresence.value = it.hasLongTermPresence()
         }
+        coreContext.core.addListener(coreListener)
     }
 
     override fun onCleared() {
+        coreContext.core.removeListener(coreListener)
         destroy()
         super.onCleared()
     }
@@ -223,7 +247,8 @@ class ContactViewModel(friend: Friend) : MessageNotifierViewModel(), ContactData
                 hasPresence,
                 displayValue,
                 showSecureChat = secureChatAllowed,
-                listener = listener
+                listener = listener,
+                dtmfTransferAllowed = dtmfTransferAllowed
             )
             list.add(noa)
         }
@@ -262,7 +287,8 @@ class ContactViewModel(friend: Friend) : MessageNotifierViewModel(), ContactData
                 isSip = false,
                 showSecureChat = secureChatAllowed,
                 typeLabel = label,
-                listener = listener
+                listener = listener,
+                dtmfTransferAllowed = dtmfTransferAllowed
             )
             list.add(noa)
         }

@@ -100,6 +100,18 @@
                 android:src="@drawable/call_start_default" />
 
             <ImageView
+                android:onClick="@{() -> data.dtmfTransferTo()}"
+                android:enabled="@{data.address != null}"
+                android:contentDescription="@string/content_description_transfer_call"
+                android:visibility="@{data.dtmfTransferAllowed ? View.VISIBLE : View.GONE}"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_margin="10dp"
+                android:padding="10dp"
+                android:background="@drawable/round_orange_button_background"
+                android:src="@drawable/call_transfer" />
+
+            <ImageView
                 android:onClick="@{() -> data.startChat(false)}"
                 android:enabled="@{data.address != null}"
                 android:visibility="@{data.chatAllowed &amp;&amp; !data.hidePlainChat ? View.VISIBLE : View.GONE}"

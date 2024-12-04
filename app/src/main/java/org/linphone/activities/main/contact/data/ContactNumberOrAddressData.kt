@@ -19,6 +19,7 @@
  */
 package org.linphone.activities.main.contact.data
 
+import androidx.lifecycle.MutableLiveData
 import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.core.Address
 
@@ -29,7 +30,8 @@ class ContactNumberOrAddressData(
     val isSip: Boolean = true,
     val showSecureChat: Boolean = false,
     val typeLabel: String = "",
-    private val listener: ContactNumberOrAddressClickListener
+    private val listener: ContactNumberOrAddressClickListener,
+    val dtmfTransferAllowed: MutableLiveData<Boolean>
 ) {
     val showInvite = !hasPresence && !isSip && corePreferences.showContactInviteBySms
 
@@ -50,6 +52,11 @@ class ContactNumberOrAddressData(
     fun smsInvite() {
         listener.onSmsInvite(displayedValue)
     }
+
+    fun dtmfTransferTo() {
+        address ?: return
+        listener.transferViaDtmfTo(address.username!!)
+    }
 }
 
 interface ContactNumberOrAddressClickListener {
@@ -58,4 +65,6 @@ interface ContactNumberOrAddressClickListener {
     fun onChat(address: Address, isSecured: Boolean)
 
     fun onSmsInvite(number: String)
+
+    fun transferViaDtmfTo(username: String)
 }
