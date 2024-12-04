@@ -379,6 +379,29 @@ class ContactsManager(private val context: Context) {
 
         return friend
     }
+    fun prepareVCardContacts() {
+        coreContext.core.friendsLists.forEach { list ->
+            if (list.displayName == coreContext.core.config?.getString(
+                    "misc",
+                    "contacts-vcard-list",
+                    "no-contacts-vcard-list"
+                )
+            ) {
+                coreContext.core.defaultAccount?.params?.domain?.also { domain ->
+                    list.friends.forEach { friend ->
+                        if (friend.address == null && friend.phoneNumbers.size > 0) {
+                            friend.phoneNumbers.first()?.also { phoneNumber ->
+                                Factory.instance()
+                                    .createAddress("sip:" + phoneNumber + "@" + domain)?.also {
+                                        friend.setAddress(it)
+                                    }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 fun Friend.getContactForPhoneNumberOrAddress(value: String): String? {

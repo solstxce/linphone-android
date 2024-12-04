@@ -156,12 +156,19 @@
                 android:layout_below="@id/searchBar"
                 android:background="?attr/dividerColor" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/contactsList"
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                xmlns:android="http://schemas.android.com/apk/res/android"
+                android:id="@+id/swiperefresh"
                 android:layout_below="@id/searchBar"
                 android:layout_marginTop="5dp"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="match_parent">
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/contactsList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -188,7 +195,7 @@
 
                 <include
                     layout="@layout/wait_layout"
-                    app:visibility="@{viewModel.fetchInProgress}"/>
+                    app:visibility="@{viewModel.fetchInProgress || viewModel.vcardsFetchInProgress}"/>
 
             </RelativeLayout>
 

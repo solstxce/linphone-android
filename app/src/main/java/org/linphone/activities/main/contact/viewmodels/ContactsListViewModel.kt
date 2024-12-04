@@ -57,6 +57,24 @@ class ContactsListViewModel : ViewModel() {
         MutableLiveData<Event<Boolean>>()
     }
 
+    var vcardsFetchInProgress = MutableLiveData<Boolean>()
+    var vcardsFetchSuccesfull = MutableLiveData<Boolean>()
+
+    val friendListListener: FriendListListenerStub = object : FriendListListenerStub() {
+        override fun onSyncStatusChanged(
+            friendList: FriendList,
+            status: FriendList.SyncStatus?,
+            message: String?
+        ) {
+            if (status == FriendList.SyncStatus.Successful || status == FriendList.SyncStatus.Failure) {
+                vcardsFetchSuccesfull.value = status == FriendList.SyncStatus.Successful
+                vcardsFetchInProgress.value = false
+                friendList.removeListener(this)
+                coreContext.contactsManager.prepareVCardContacts()
+            }
+        }
+    }
+
     private val contactsUpdatedListener = object : ContactsUpdatedListenerStub() {
         override fun onContactsUpdated() {
             Log.i("[Contacts] Contacts have changed")
@@ -126,6 +144,7 @@ class ContactsListViewModel : ViewModel() {
         Log.i(
             "[Contacts] Asking Magic search for contacts matching filter [$filterValue], domain [$domain] and in sources [$sources]"
         )
+        coreContext.contactsManager.prepareVCardContacts()
         coreContext.contactsManager.magicSearch.getContactsListAsync(
             filterValue,
             domain,
@@ -226,6 +245,16 @@ class ContactsListViewModel : ViewModel() {
                 coreContext.context.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
             } catch (e: Exception) {
                 Log.e("[Contacts] $e")
+            }
+        }
+    }
+
+    fun refreshVCards() {
+        corePreferences.contactsVCardList?.also { contactsVcardListName ->
+            coreContext.core.getFriendListByName(contactsVcardListName)?.also { contactsVcardList ->
+                contactsVcardList.addListener(friendListListener)
+                vcardsFetchInProgress.value = true
+                contactsVcardList.synchronizeFriendsFromServer()
             }
         }
     }

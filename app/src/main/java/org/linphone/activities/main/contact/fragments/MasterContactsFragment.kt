@@ -335,6 +335,26 @@ class MasterContactsFragment : MasterFragment<ContactMasterFragmentBinding, Cont
                 requestPermissions(arrayOf(android.Manifest.permission.READ_CONTACTS), 0)
             }
         }
+
+        listViewModel.vcardsFetchSuccesfull.observe(viewLifecycleOwner) { success ->
+            binding.swiperefresh.isRefreshing = false
+            if (!success) {
+                val activity = requireActivity() as MainActivity
+                activity.showSnackBar(R.string.vcard_sync_failed)
+            } else {
+                listViewModel.updateContactsList(true)
+            }
+        }
+
+        binding.swiperefresh.setOnRefreshListener {
+            if (!coreContext.core.isNetworkReachable) {
+                binding.swiperefresh.isRefreshing = false
+                val activity = requireActivity() as MainActivity
+                activity.showSnackBar(R.string.call_error_network_unreachable)
+            } else {
+                listViewModel.refreshVCards()
+            }
+        }
     }
 
     override fun deleteItems(indexesOfItemToDelete: ArrayList<Int>) {
@@ -362,6 +382,7 @@ class MasterContactsFragment : MasterFragment<ContactMasterFragmentBinding, Cont
 
     override fun onResume() {
         super.onResume()
+        listViewModel.refreshVCards()
         listViewModel.updateContactsList(true)
     }
 

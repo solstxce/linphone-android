@@ -97,6 +97,7 @@ open class ContactsSelectionViewModel : MessageNotifierViewModel() {
         val domain = if (sipContactsSelected.value == true) coreContext.core.defaultAccount?.params?.domain ?: "" else ""
         searchResultsPending = true
         fastFetchJob?.cancel()
+        coreContext.contactsManager.prepareVCardContacts()
         coreContext.contactsManager.magicSearch.getContactsListAsync(
             filterValue,
             domain,

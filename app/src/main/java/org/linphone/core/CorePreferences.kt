@@ -239,6 +239,9 @@ class CorePreferences constructor(private val context: Context) {
 
     /* Contacts */
 
+    val contactsVCardList: String?
+        get() = config.getString("misc", "contacts-vcard-list", null)
+
     var storePresenceInNativeContact: Boolean
         get() = config.getBool("app", "store_presence_in_native_contact", false)
         set(value) {
