@@ -408,7 +408,9 @@ private suspend fun loadContactPictureWithCoil(
         )
     } else {
         val displayName = contact.contact.value?.name ?: contact.displayName.value.orEmpty()
-        val source = contact.contact.value?.getPictureUri(useThumbnail)
+        val source = contact.contact.value?.photo ?: contact.contact.value?.getPictureUri(
+            useThumbnail
+        )
         val sourceStr = source.toString()
         val base64 = if (ImageUtils.isBase64(sourceStr)) {
             Log.d("[Coil] Picture URI is base64 encoded")
