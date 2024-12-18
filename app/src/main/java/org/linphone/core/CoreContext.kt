@@ -63,7 +63,6 @@ import org.linphone.contact.getContactForPhoneNumberOrAddress
 import org.linphone.core.tools.Log
 import org.linphone.mediastream.Version
 import org.linphone.notifications.NotificationsManager
-import org.linphone.telecom.TelecomHelper
 import org.linphone.utils.*
 import org.linphone.utils.Event
 
@@ -372,22 +371,7 @@ class CoreContext(
 
         core.addListener(listener)
 
-        // CoreContext listener must be added first!
-        if (Version.sdkAboveOrEqual(Version.API26_O_80) && corePreferences.useTelecomManager) {
-            if (Compatibility.hasTelecomManagerPermissions(context)) {
-                Log.i(
-                    "[Context] Creating Telecom Helper, disabling audio focus requests in AudioHelper"
-                )
-                core.config.setBool("audio", "android_disable_audio_focus_requests", true)
-                val telecomHelper = TelecomHelper.required(context)
-                Log.i(
-                    "[Context] Telecom Helper created, account is ${if (telecomHelper.isAccountEnabled()) "enabled" else "disabled"}"
-                )
-            } else {
-                Log.w("[Context] Can't create Telecom Helper, permissions have been revoked")
-                corePreferences.useTelecomManager = false
-            }
-        }
+        corePreferences.useTelecomManager = false
 
         configureCore()
 
@@ -431,11 +415,6 @@ class CoreContext(
         }
         notificationsManager.destroy()
         contactsManager.destroy()
-        if (TelecomHelper.exists()) {
-            Log.i("[Context] Destroying telecom helper")
-            TelecomHelper.get().destroy()
-            TelecomHelper.destroy()
-        }
 
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
@@ -736,18 +715,7 @@ class CoreContext(
                 return true
             }
         } else {
-            if (TelecomHelper.exists()) {
-                if (!TelecomHelper.get().isIncomingCallPermitted() ||
-                    TelecomHelper.get().isInManagedCall()
-                ) {
-                    Log.w(
-                        "[Context] Refusing the call with reason busy because Telecom Manager will reject the call"
-                    )
-                    return true
-                }
-            } else {
-                Log.e("[Context] Telecom Manager singleton wasn't created!")
-            }
+            Log.e("[Context] Telecom Manager singleton wasn't created!")
         }
         return false
     }

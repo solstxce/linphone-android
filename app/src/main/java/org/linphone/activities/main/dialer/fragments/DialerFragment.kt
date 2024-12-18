@@ -50,7 +50,6 @@ import org.linphone.compatibility.Compatibility
 import org.linphone.core.tools.Log
 import org.linphone.databinding.DialerFragmentBinding
 import org.linphone.mediastream.Version
-import org.linphone.telecom.TelecomHelper
 import org.linphone.utils.AppUtils
 import org.linphone.utils.DialogUtils
 import org.linphone.utils.Event
@@ -314,20 +313,6 @@ class DialerFragment : SecureFragment<DialerFragmentBinding>() {
 
     @TargetApi(Version.API26_O_80)
     private fun enableTelecomManager() {
-        Log.i("[Dialer] Telecom Manager permissions granted")
-        if (!TelecomHelper.exists()) {
-            Log.i("[Dialer] Creating Telecom Helper")
-            if (Compatibility.hasTelecomManagerFeature(requireContext())) {
-                TelecomHelper.create(requireContext())
-            } else {
-                Log.e(
-                    "[Dialer] Telecom Helper can't be created, device doesn't support connection service!"
-                )
-                return
-            }
-        } else {
-            Log.e("[Dialer] Telecom Manager was already created ?!")
-        }
         corePreferences.useTelecomManager = true
     }
 

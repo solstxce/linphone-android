@@ -119,40 +119,7 @@ class AudioRouteUtils {
             types: List<AudioDevice.Type>,
             skipTelecom: Boolean = false
         ) {
-            val currentCall = call ?: coreContext.core.currentCall ?: coreContext.core.calls.firstOrNull()
-            if (currentCall != null && !skipTelecom && TelecomHelper.exists()) {
-                Log.i(
-                    "[Audio Route Helper] Call provided & Telecom Helper exists, trying to dispatch audio route change through Telecom API"
-                )
-                val connection = TelecomHelper.get().findConnectionForCallId(
-                    currentCall.callLog.callId.orEmpty()
-                )
-                if (connection != null) {
-                    val route = when (types.first()) {
-                        AudioDevice.Type.Earpiece -> CallAudioState.ROUTE_EARPIECE
-                        AudioDevice.Type.Speaker -> CallAudioState.ROUTE_SPEAKER
-                        AudioDevice.Type.Headphones, AudioDevice.Type.Headset -> CallAudioState.ROUTE_WIRED_HEADSET
-                        AudioDevice.Type.Bluetooth, AudioDevice.Type.BluetoothA2DP, AudioDevice.Type.HearingAid -> CallAudioState.ROUTE_BLUETOOTH
-                        else -> CallAudioState.ROUTE_WIRED_OR_EARPIECE
-                    }
-                    Log.i(
-                        "[Audio Route Helper] Telecom Helper & matching connection found, dispatching audio route change through it"
-                    )
-                    // We will be called here again by NativeCallWrapper.onCallAudioStateChanged()
-                    // but this time with skipTelecom = true
-                    if (!Compatibility.changeAudioRouteForTelecomManager(connection, route)) {
-                        Log.w(
-                            "[Audio Route Helper] Connection is already using this route internally, make the change!"
-                        )
-                        applyAudioRouteChange(currentCall, types)
-                    }
-                } else {
-                    Log.w("[Audio Route Helper] Telecom Helper found but no matching connection!")
-                    applyAudioRouteChange(currentCall, types)
-                }
-            } else {
-                applyAudioRouteChange(call, types)
-            }
+            applyAudioRouteChange(call, types)
         }
 
         fun routeAudioToEarpiece(call: Call? = null, skipTelecom: Boolean = false) {

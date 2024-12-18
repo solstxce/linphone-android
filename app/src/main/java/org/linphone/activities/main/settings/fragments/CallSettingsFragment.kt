@@ -92,11 +92,6 @@ class CallSettingsFragment : GenericSettingFragment<SettingsCallFragmentBinding>
                 if (Compatibility.hasTelecomManagerFeature(requireContext())) {
                     if (!Compatibility.hasTelecomManagerPermissions(requireContext())) {
                         Compatibility.requestTelecomManagerPermissions(requireActivity(), 1)
-                    } else if (!TelecomHelper.exists()) {
-                        corePreferences.useTelecomManager = true
-                        Log.w("[Telecom Helper] Doesn't exists yet, creating it")
-                        TelecomHelper.create(requireContext())
-                        updateTelecomManagerAccount()
                     }
                 } else {
                     Log.e(

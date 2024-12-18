@@ -88,15 +88,8 @@ class CallSettingsViewModel : GenericSettingsViewModel() {
             if (newValue) {
                 enableTelecomManagerEvent.value = Event(true)
             } else {
-                if (TelecomHelper.exists()) {
-                    Log.i("[Call Settings] Removing Telecom Manager account & destroying singleton")
-                    TelecomHelper.get().removeAccount()
-                    TelecomHelper.get().destroy()
-                    TelecomHelper.destroy()
-
-                    Log.w("[Call Settings] Disabling Telecom Manager auto-enable")
-                    prefs.manuallyDisabledTelecomManager = true
-                }
+                Log.w("[Call Settings] Disabling Telecom Manager auto-enable")
+                prefs.manuallyDisabledTelecomManager = true
                 prefs.useTelecomManager = false
             }
         }
