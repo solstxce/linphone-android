@@ -20,6 +20,8 @@
 package org.linphone.ui
 
 import android.annotation.SuppressLint
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Bundle
@@ -87,6 +89,8 @@ open class GenericActivity : AppCompatActivity() {
                 }
             }
         }
+
+        enableDisableLaunchersToKeepOnlyOneMatchingTheme()
 
         super.onCreate(savedInstanceState)
     }
@@ -245,6 +249,29 @@ open class GenericActivity : AppCompatActivity() {
             } catch (ise: IllegalStateException) {
                 Log.e("$TAG Failed to update window's decorView layout: $ise")
             }
+        }
+    }
+
+    private fun enableDisableLaunchersToKeepOnlyOneMatchingTheme() {
+        val currentTheme = corePreferences.themeMainColor
+
+        val supportedThemes = arrayListOf<Pair<String, String>>(
+            Pair("org.linphone.ui.main.MainActivity", "orange"),
+            Pair("org.linphone.ui.main.MainActivityBlue", "blue"),
+        )
+        for (theme in supportedThemes) {
+            val componentName = theme.first
+            val color = theme.second
+
+            packageManager.setComponentEnabledSetting(
+                ComponentName(this, componentName),
+                if (currentTheme == color) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                },
+                PackageManager.DONT_KILL_APP
+            )
         }
     }
 }
