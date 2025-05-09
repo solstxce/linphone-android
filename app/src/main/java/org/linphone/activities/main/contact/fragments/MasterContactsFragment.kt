@@ -384,6 +384,7 @@ class MasterContactsFragment : MasterFragment<ContactMasterFragmentBinding, Cont
         super.onResume()
         listViewModel.refreshVCards()
         listViewModel.updateContactsList(true)
+        binding.swiperefresh.isEnabled = corePreferences.contactsVCardList != null && corePreferences.contactsVCardList!!.isNotEmpty()
     }
 
     @Deprecated("Deprecated in Java")
