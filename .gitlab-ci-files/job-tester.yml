@@ -1,0 +1,44 @@
+job-android-tester:
+
+  stage: test
+  tags: [ "docker-test-liblinphone-lenovo-2-sdk " ]
+  image: gitlab.linphone.org:4567/bc/public/linphone-android/bc-dev-android-36:20260120_trixie_java21_android36_gradle9
+
+  #only:
+  #  - schedules
+  dependencies:
+    - job-android
+  allow_failure: true
+
+  before_script:
+    - if ! [ -z ${SCP_PRIVATE_KEY+x} ]; then eval $(ssh-agent -s); fi
+    - if ! [ -z ${SCP_PRIVATE_KEY+x} ]; then echo "$SCP_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null; fi
+    - if ! [ -z ${ANDROID_SETTINGS_GRADLE+x} ]; then echo "$ANDROID_SETTINGS_GRADLE" > settings.gradle.kts; fi
+    - git config --global --add safe.directory /builds/BC/public/linphone-android
+    - if ! [ -z ${GITLAB_SERVER_HOST_KEY+x} ]; then mkdir -p ~/.ssh && chmod 700 ~/.ssh; fi
+    - if ! [ -z ${GITLAB_SERVER_HOST_KEY+x} ]; then echo "$GITLAB_SERVER_HOST_KEY" >> ~/.ssh/known_hosts; fi
+
+  script:
+    - scp -oStrictHostKeyChecking=no $DEPLOY_SERVER:$ANDROID_KEYSTORE_PATH app/
+    - scp -oStrictHostKeyChecking=no $DEPLOY_SERVER:$ANDROID_GOOGLE_SERVICES_PATH app/
+    - echo storePassword=$ANDROID_KEYSTORE_PASSWORD > keystore.properties
+    - echo keyPassword=$ANDROID_KEYSTORE_KEY_PASSWORD >> keystore.properties
+    - echo keyAlias=$ANDROID_KEYSTORE_KEY_ALIAS >> keystore.properties
+    - echo storeFile=$ANDROID_KEYSTORE_FILE >> keystore.properties
+    #- git clone --revision=095df70239ce1cc7ebc006a6bfe261b7e15edf80 git@gitlab.linphone.org:BC/private/linphone-test-specs.git app/src/androidTest/linphone-test-specs
+    - git clone https://apps-tests-auto-CI:${TESTS_SPECS__GITLAB_ACCESS_TOKEN}@gitlab.linphone.org/BC/private/linphone-test-specs.git app/src/androidTest/linphone-test-specs
+    - cd app/src/androidTest/linphone-test-specs
+    - git checkout 095df70239ce1cc7ebc006a6bfe261b7e15edf80
+    - cd -
+    - ./gradlew app:dependencies | grep org.linphone
+    - ./gradlew clean
+    - ./gradlew assembleDebug
+    - ./gradlew assembleDebugAndroidTest -x test
+#    - ./gradlew connectAndroidTest
+#    - ./gradlew pixel9api35arm64DebugAndroidTest --full-stacktrace
+
+  artifacts:
+    paths:
+      - app/build/outputs/androidTest-results/connected/debug/
+    when: always
+    expire_in: 1 day
