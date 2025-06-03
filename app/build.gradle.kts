@@ -78,9 +78,6 @@ task("getGitVersion") {
 }
 project.tasks.preBuild.dependsOn("getGitVersion")
 
-configurations {
-    implementation { isCanBeResolved = true }
-}
 task("linphoneSdkSource") {
     doLast {
         configurations.implementation.get().incoming.resolutionResult.allComponents.forEach {
@@ -91,6 +88,10 @@ task("linphoneSdkSource") {
     }
 }
 project.tasks.preBuild.dependsOn("linphoneSdkSource")
+
+configurations {
+    implementation { isCanBeResolved = true }
+}
 
 android {
     namespace = "org.linphone"
@@ -109,6 +110,9 @@ android {
             //noinspection ChromeOsAbiSupport
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
+
+        testApplicationId = "$packageName.test"
+        testInstrumentationRunner = "org.linphone.test.CucumberTestInstrumentation"
     }
 
     applicationVariants.all {
@@ -208,9 +212,38 @@ android {
     lint {
         abortOnError = false
     }
+
+    sourceSets {
+        getByName("androidTest").assets.srcDirs("src/androidTest/assets")
+    }
+
+    testOptions {
+        managedDevices {
+            localDevices {
+                // Use ./gradlew pixel9api36DebugAndroidTest to execute tests on this device
+                create("pixel9api36") {
+                    device = "Pixel 9"
+                    apiLevel = 36
+                    // systemImageSource = "aosp"
+                    systemImageSource = "google"
+                    // testedAbi = "x86_64"
+                    testedAbi = "arm64-v8a"
+                }
+            }
+        }
+    }
 }
 
 dependencies {
+    androidTestImplementation(libs.androidx.monitor)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso)
+    androidTestImplementation(libs.cucumber.android)
+    androidTestImplementation(libs.cucumber.junit)
+
     implementation(libs.androidx.annotations)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.appcompat)

@@ -33,6 +33,12 @@ photoview = "2.3.0"
 openidAppauth = "0.11.1"
 linphone = "5.5.+"
 
+cucumber = "7.18.1"
+test = "1.7.0"
+monitor = "1.8.0"
+junit = "1.3.0"
+espresso = "3.7.0"
+
 [libraries]
 androidx-annotations = { group = "androidx.annotation", name = "annotation", version.ref = "annotations" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
@@ -68,6 +74,15 @@ photoview = { group = "com.github.chrisbanes", name = "PhotoView", version.ref =
 openid-appauth = { group = "net.openid", name = "appauth", version.ref = "openidAppauth" }
 
 linphone = { group = "org.linphone", name = "linphone-sdk-android", version.ref = "linphone" }
+
+cucumber-android = { group = "io.cucumber", name = "cucumber-android", version.ref = "cucumber" }
+cucumber-junit = { group = "io.cucumber", name = "cucumber-junit", version.ref = "cucumber" }
+androidx-test-core = { group = "androidx.test", name = "core", version.ref = "test" }
+androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "test" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "test" }
+androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "monitor" }
+androidx-junit = { group = "androidx.test.ext", name = "junit-ktx", version.ref = "junit" }
+androidx-espresso = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
