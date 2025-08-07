@@ -21,7 +21,10 @@ package org.linphone.ui.main
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.ComponentCaller
 import android.app.Dialog
+import android.app.role.RoleManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -88,6 +91,8 @@ class MainActivity : GenericActivity() {
         private const val HISTORY_FRAGMENT_ID = 2
         private const val CHAT_FRAGMENT_ID = 3
         private const val MEETINGS_FRAGMENT_ID = 4
+
+        private const val DIALER_ROLE_REQUEST_CODE = 1
 
         const val ARGUMENTS_CHAT = "Chat"
         const val ARGUMENTS_CONVERSATION_ID = "ConversationId"
@@ -391,6 +396,8 @@ class MainActivity : GenericActivity() {
             Log.d("$TAG savedInstanceState is null but intent isn't, handling it")
             handleIntent(intent)
         }
+
+        requestDialerRole()
     }
 
     override fun onPause() {
@@ -436,6 +443,21 @@ class MainActivity : GenericActivity() {
         super.onNewIntent(intent)
         Log.d("$TAG Handling new intent")
         handleIntent(intent)
+    }
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+        caller: ComponentCaller
+    ) {
+        if (requestCode == DIALER_ROLE_REQUEST_CODE) {
+            if (resultCode == RESULT_OK) {
+                Log.i("$TAG Dialer role was granted!")
+            } else {
+                Log.w("$TAG Dialer role was denied!")
+            }
+        }
     }
 
     @SuppressLint("RtlHardcoded")
@@ -846,6 +868,18 @@ class MainActivity : GenericActivity() {
                 } else {
                     Log.e("$TAG Failed to export file [$filePath] to MediaStore!")
                 }
+            }
+        }
+    }
+
+    private fun requestDialerRole() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            val roleManager: RoleManager = getSystemService(Context.ROLE_SERVICE) as RoleManager
+            val shouldRequestRole = roleManager.isRoleAvailable(RoleManager.ROLE_DIALER) &&
+                    !roleManager.isRoleHeld(RoleManager.ROLE_DIALER)
+            if (shouldRequestRole) {
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
+                startActivityForResult(intent, DIALER_ROLE_REQUEST_CODE)
             }
         }
     }
