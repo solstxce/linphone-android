@@ -31,7 +31,7 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="?attr/color_main1_500">
+                android:background="@{viewModel.mainColor}">
 
                 <include
                     android:id="@+id/top_bar"
@@ -70,7 +70,7 @@
                     android:layout_height="wrap_content"
                     android:indeterminate="true"
                     android:visibility="@{viewModel.fetchInProgress ? View.VISIBLE : View.GONE}"
-                    app:indicatorColor="?attr/color_main1_500"
+                    app:indicatorColor="@{viewModel.mainColor}"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
@@ -94,7 +94,7 @@
                     android:src="@drawable/video_conference_plus"
                     android:contentDescription="@string/content_description_schedule_meeting"
                     app:tint="?attr/color_on_main"
-                    app:backgroundTint="?attr/color_main1_500"
+                    app:backgroundTint="@{viewModel.mainColor}"
                     app:shapeAppearanceOverlay="@style/rounded"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintBottom_toTopOf="@id/bottom_nav_bar" />

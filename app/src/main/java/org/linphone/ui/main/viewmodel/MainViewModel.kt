@@ -24,7 +24,6 @@ import androidx.annotation.RequiresApi
 import androidx.annotation.UiThread
 import androidx.annotation.WorkerThread
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import org.linphone.LinphoneApplication.Companion.coreContext
@@ -43,6 +42,7 @@ import org.linphone.core.RegistrationState
 import org.linphone.core.VFS
 import org.linphone.core.tools.AndroidPlatformHelper
 import org.linphone.core.tools.Log
+import org.linphone.ui.GenericViewModel
 import org.linphone.utils.AppUtils
 import org.linphone.utils.Event
 import org.linphone.utils.FileUtils
@@ -50,7 +50,7 @@ import org.linphone.utils.LinphoneUtils
 
 class MainViewModel
     @UiThread
-    constructor() : ViewModel() {
+    constructor() : GenericViewModel() {
     companion object {
         private const val TAG = "[Main ViewModel]"
 

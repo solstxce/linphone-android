@@ -22,7 +22,6 @@ package org.linphone.ui.call
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Resources
 import android.graphics.Color
 import android.os.Bundle
 import android.os.PowerManager
@@ -48,7 +47,6 @@ import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.linphone.LinphoneApplication.Companion.coreContext
-import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.R
 import org.linphone.compatibility.Api28Compatibility
 import org.linphone.compatibility.Compatibility
@@ -106,21 +104,6 @@ class CallActivity : GenericActivity() {
         } else {
             Log.e("$TAG RECORD_AUDIO permission has been denied")
         }
-    }
-
-    override fun getTheme(): Resources.Theme {
-        val mainColor = corePreferences.themeMainColor
-        val theme = super.getTheme()
-        when (mainColor) {
-            "yellow" -> theme.applyStyle(R.style.Theme_LinphoneInCallYellow, true)
-            "green" -> theme.applyStyle(R.style.Theme_LinphoneInCallGreen, true)
-            "blue" -> theme.applyStyle(R.style.Theme_LinphoneInCallBlue, true)
-            "red" -> theme.applyStyle(R.style.Theme_LinphoneInCallRed, true)
-            "pink" -> theme.applyStyle(R.style.Theme_LinphoneInCallPink, true)
-            "purple" -> theme.applyStyle(R.style.Theme_LinphoneInCallPurple, true)
-            else -> theme.applyStyle(R.style.Theme_LinphoneInCall, true)
-        }
-        return theme
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

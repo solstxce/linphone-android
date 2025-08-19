@@ -28,7 +28,7 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="?attr/color_main1_500">
+                android:background="@{viewModel.mainColor}">
 
                 <androidx.constraintlayout.widget.Group
                     android:layout_width="wrap_content"
@@ -169,6 +169,8 @@
                     android:gravity="center"
                     android:background="@drawable/secondary_button_background"
                     android:visibility="@{viewModel.contactsList.empty &amp;&amp; !viewModel.areAllContactsDisplayed ? View.VISIBLE : View.GONE}"
+                    app:tint="@{viewModel.mainColor}"
+                    app:backgroundTint="@{viewModel.mainColor}"
                     app:layout_constraintTop_toBottomOf="@id/no_contacts_label"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"/>
@@ -179,7 +181,7 @@
                     android:layout_height="wrap_content"
                     android:indeterminate="true"
                     android:visibility="@{viewModel.fetchInProgress || viewModel.searchInProgress ? View.VISIBLE : View.GONE}"
-                    app:indicatorColor="?attr/color_main1_500"
+                    app:indicatorColor="@{viewModel.mainColor}"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
@@ -203,7 +205,7 @@
                     android:src="@drawable/user_plus"
                     android:contentDescription="@string/content_description_contact_create"
                     app:tint="?attr/color_on_main"
-                    app:backgroundTint="?attr/color_main1_500"
+                    app:backgroundTint="@{viewModel.mainColor}"
                     app:shapeAppearanceOverlay="@style/rounded"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintBottom_toTopOf="@id/bottom_nav_bar" />

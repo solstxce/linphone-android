@@ -162,27 +162,6 @@ class SettingsViewModel
     )
     val availableThemesValues = arrayListOf(-1, 0, 1)
 
-    val showColorSelector = MutableLiveData<Boolean>()
-    val color = MutableLiveData<String>()
-    val availableColorsNames = arrayListOf(
-        AppUtils.getString(R.string.orange),
-        AppUtils.getString(R.string.yellow),
-        AppUtils.getString(R.string.green),
-        AppUtils.getString(R.string.blue),
-        AppUtils.getString(R.string.red),
-        AppUtils.getString(R.string.pink),
-        AppUtils.getString(R.string.purple)
-    )
-    val availableColorsValues = arrayListOf(
-        "orange",
-        "yellow",
-        "green",
-        "blue",
-        "red",
-        "pink",
-        "purple"
-    )
-
     // Tunnel settings
     val tunnelMainHost = MutableLiveData<String>()
     val tunnelMainPort = MutableLiveData<String>()
@@ -273,7 +252,6 @@ class SettingsViewModel
             showMeetingsSettings.postValue(!corePreferences.disableMeetings)
             ldapAvailable.postValue(core.ldapAvailable())
             showThemeSelector.postValue(corePreferences.darkModeAllowed)
-            showColorSelector.postValue(corePreferences.changeMainColorAllowed)
             showAdvancedSettings.postValue(!corePreferences.hideAdvancedSettings)
             showDeveloperSettings.postValue(corePreferences.showDeveloperSettings)
         }
@@ -346,7 +324,6 @@ class SettingsViewModel
 
             autoShowDialpad.postValue(corePreferences.automaticallyShowDialpad)
             theme.postValue(corePreferences.darkMode)
-            color.postValue(corePreferences.themeMainColor)
 
             if (core.tunnelAvailable()) {
                 setupTunnel()
@@ -701,15 +678,6 @@ class SettingsViewModel
             Log.i("$TAG Theme [$themeValue] saved")
         }
         theme.value = themeValue
-    }
-
-    @UiThread
-    fun setColor(colorName: String) {
-        coreContext.postOnCoreThread {
-            corePreferences.themeMainColor = colorName
-            Log.i("$TAG Color [$colorName] saved")
-        }
-        color.value = colorName
     }
 
     @UiThread

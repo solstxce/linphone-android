@@ -21,6 +21,7 @@ package org.linphone.utils
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.PorterDuff
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.text.Editable
@@ -61,6 +62,7 @@ import coil3.transform.CircleCropTransformation
 import coil3.transform.RoundedCornersTransformation
 import coil3.video.videoFrameMillis
 import com.google.android.flexbox.FlexboxLayout
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import org.linphone.BR
 import org.linphone.R
 import org.linphone.contacts.AbstractAvatarModel
@@ -651,4 +653,40 @@ fun EmojiPickerView.setEmojiPickedListener(listener: EmojiPickedListener) {
 
 interface EmojiPickedListener {
     fun onEmojiPicked(item: EmojiViewItem)
+}
+
+@UiThread
+@BindingAdapter("app:tint")
+fun AppCompatTextView.setTintFromConfig(@ColorInt color: Int) {
+    setTextColor(color)
+}
+
+@UiThread
+@BindingAdapter("app:tint")
+fun ImageView.setTintFromConfig(@ColorInt color: Int) {
+    setColorFilter(color, PorterDuff.Mode.SRC_IN)
+}
+
+@UiThread
+@BindingAdapter("android:background")
+fun View.setBackgroundColorFromConfig(@ColorInt color: Int) {
+    setBackgroundColor(color)
+}
+
+@UiThread
+@BindingAdapter("android:backgroundTint")
+fun View.setBackgroundTintFromConfig(@ColorInt color: Int) {
+    backgroundTintList = ColorStateList.valueOf(color)
+}
+
+@UiThread
+@BindingAdapter("app:backgroundTint")
+fun View.setAppBackgroundTintFromConfig(@ColorInt color: Int) {
+    setBackgroundTintFromConfig(color)
+}
+
+@UiThread
+@BindingAdapter("app:indicatorColor")
+fun CircularProgressIndicator.setBackgroundTintFromConfig(@ColorInt color: Int) {
+    setIndicatorColor(color)
 }

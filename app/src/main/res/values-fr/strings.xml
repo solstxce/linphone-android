@@ -819,15 +819,6 @@
     <string name="menu_export_selected_item">Télécharger</string>
     <string name="menu_share_selected_item">Partager</string>
 
-    <!-- Colors -->
-    <string name="orange">Orange</string>
-    <string name="yellow">Jaune</string>
-    <string name="green">Vert</string>
-    <string name="blue">Bleu</string>
-    <string name="red">Rouge</string>
-    <string name="pink">Rose</string>
-    <string name="purple">Violet</string>
-
     <!-- Misc -->
     <string name="list_filter_no_result_found">Aucun résultat…</string>
     <string name="multiple_participants_selection_placeholder">Les participants selectionnés apparaîtront ici</string>

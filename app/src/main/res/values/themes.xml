@@ -84,86 +84,8 @@
         <item name="color_bottom_sheet_background">@color/gray_100</item>
     </style>
 
-    <style name="Theme.LinphoneYellow" parent="Theme.Linphone">
-        <item name="color_main1_100">@color/yellow_main_100</item>
-        <item name="color_main1_100_alpha_50">@color/yellow_main_100_alpha_50</item>
-        <item name="color_main1_300">@color/yellow_main_300</item>
-        <item name="color_main1_500">@color/yellow_main_500</item>
-        <item name="color_main1_700">@color/yellow_main_700</item>
-        <item name="color_chat_bubble_outgoing">@color/yellow_main_100</item>
-    </style>
-
-    <style name="Theme.LinphoneGreen" parent="Theme.Linphone">
-        <item name="color_main1_100">@color/green_main_100</item>
-        <item name="color_main1_100_alpha_50">@color/green_main_100_alpha_50</item>
-        <item name="color_main1_300">@color/green_main_300</item>
-        <item name="color_main1_500">@color/green_main_500</item>
-        <item name="color_main1_700">@color/green_main_700</item>
-        <item name="color_chat_bubble_outgoing">@color/green_main_100</item>
-    </style>
-
-    <style name="Theme.LinphoneBlue" parent="Theme.Linphone">
-        <item name="color_main1_100">@color/blue_main_100</item>
-        <item name="color_main1_100_alpha_50">@color/blue_main_100_alpha_50</item>
-        <item name="color_main1_300">@color/blue_main_300</item>
-        <item name="color_main1_500">@color/blue_main_500</item>
-        <item name="color_main1_700">@color/blue_main_700</item>
-        <item name="color_chat_bubble_outgoing">@color/blue_main_100</item>
-    </style>
-
-    <style name="Theme.LinphoneRed" parent="Theme.Linphone">
-        <item name="color_main1_100">@color/red_main_100</item>
-        <item name="color_main1_100_alpha_50">@color/red_main_100_alpha_50</item>
-        <item name="color_main1_300">@color/red_main_300</item>
-        <item name="color_main1_500">@color/red_main_500</item>
-        <item name="color_main1_700">@color/red_main_700</item>
-        <item name="color_chat_bubble_outgoing">@color/red_main_100</item>
-    </style>
-
-    <style name="Theme.LinphonePink" parent="Theme.Linphone">
-        <item name="color_main1_100">@color/pink_main_100</item>
-        <item name="color_main1_100_alpha_50">@color/pink_main_100_alpha_50</item>
-        <item name="color_main1_300">@color/pink_main_300</item>
-        <item name="color_main1_500">@color/pink_main_500</item>
-        <item name="color_main1_700">@color/pink_main_700</item>
-        <item name="color_chat_bubble_outgoing">@color/pink_main_100</item>
-    </style>
-
-    <style name="Theme.LinphonePurple" parent="Theme.Linphone">
-        <item name="color_main1_100">@color/purple_main_100</item>
-        <item name="color_main1_100_alpha_50">@color/purple_main_100_alpha_50</item>
-        <item name="color_main1_300">@color/purple_main_300</item>
-        <item name="color_main1_500">@color/purple_main_500</item>
-        <item name="color_main1_700">@color/purple_main_700</item>
-        <item name="color_chat_bubble_outgoing">@color/purple_main_100</item>
-    </style>
-
     <!-- In-call application theme. -->
     <style name="Theme.LinphoneInCall" parent="Theme.Linphone">
-        <item name="android:windowBackground">@color/gray_600</item>
-    </style>
-
-    <style name="Theme.LinphoneInCallYellow" parent="Theme.LinphoneYellow">
-        <item name="android:windowBackground">@color/gray_600</item>
-    </style>
-
-    <style name="Theme.LinphoneInCallGreen" parent="Theme.LinphoneGreen">
-        <item name="android:windowBackground">@color/gray_600</item>
-    </style>
-
-    <style name="Theme.LinphoneInCallBlue" parent="Theme.LinphoneBlue">
-        <item name="android:windowBackground">@color/gray_600</item>
-    </style>
-
-    <style name="Theme.LinphoneInCallRed" parent="Theme.LinphoneRed">
-        <item name="android:windowBackground">@color/gray_600</item>
-    </style>
-
-    <style name="Theme.LinphoneInCallPink" parent="Theme.LinphonePink">
-        <item name="android:windowBackground">@color/gray_600</item>
-    </style>
-
-    <style name="Theme.LinphoneInCallPurple" parent="Theme.LinphonePurple">
         <item name="android:windowBackground">@color/gray_600</item>
     </style>
 

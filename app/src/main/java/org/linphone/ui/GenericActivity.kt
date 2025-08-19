@@ -23,7 +23,6 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
-import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -38,7 +37,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.linphone.LinphoneApplication.Companion.corePreferences
-import org.linphone.R
 import org.linphone.compatibility.Compatibility
 import org.linphone.core.tools.Log
 import org.linphone.utils.ToastUtils
@@ -52,23 +50,6 @@ open class GenericActivity : AppCompatActivity() {
     }
 
     private lateinit var toastsArea: ViewGroup
-
-    private var mainColor: String = "orange"
-
-    override fun getTheme(): Resources.Theme {
-        mainColor = corePreferences.themeMainColor
-        val theme = super.theme
-        when (mainColor) {
-            "yellow" -> theme.applyStyle(R.style.Theme_LinphoneYellow, true)
-            "green" -> theme.applyStyle(R.style.Theme_LinphoneGreen, true)
-            "blue" -> theme.applyStyle(R.style.Theme_LinphoneBlue, true)
-            "red" -> theme.applyStyle(R.style.Theme_LinphoneRed, true)
-            "pink" -> theme.applyStyle(R.style.Theme_LinphonePink, true)
-            "purple" -> theme.applyStyle(R.style.Theme_LinphonePurple, true)
-            else -> theme.applyStyle(R.style.Theme_Linphone, true)
-        }
-        return theme
-    }
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,13 +74,6 @@ open class GenericActivity : AppCompatActivity() {
         }
 
         super.onCreate(savedInstanceState)
-    }
-
-    protected fun checkMainColorTheme() {
-        if (mainColor != corePreferences.themeMainColor) {
-            Log.i("$TAG Main color setting has changed, re-creating activity")
-            recreate()
-        }
     }
 
     fun setUpToastsArea(viewGroup: ViewGroup) {

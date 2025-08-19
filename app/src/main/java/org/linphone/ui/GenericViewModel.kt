@@ -21,11 +21,14 @@ package org.linphone.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.graphics.toColorInt
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import org.linphone.utils.Event
 
 open class GenericViewModel : ViewModel() {
+    val mainColor = MutableLiveData<Int>()
+
     // Message res id, icon
     val showGreenToastEvent: MutableLiveData<Event<Pair<Int, Int>>> by lazy {
         MutableLiveData<Event<Pair<Int, Int>>>()
@@ -58,5 +61,13 @@ open class GenericViewModel : ViewModel() {
 
     fun showFormattedRedToast(message: String, @DrawableRes icon: Int) {
         showFormattedRedToastEvent.postValue(Event(Pair(message, icon)))
+    }
+
+    init {
+        mainColor.value = "#840350".toColorInt()
+    }
+
+    fun checkMainColorTheme() {
+        // TODO
     }
 }

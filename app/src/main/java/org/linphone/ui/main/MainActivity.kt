@@ -351,7 +351,7 @@ class MainActivity : GenericActivity() {
         coreContext.provisioningAppliedEvent.observe(this) {
             it.consume {
                 Log.i("$TAG Remote provisioning was applied, checking if theme has changed")
-                checkMainColorTheme()
+                viewModel.checkMainColorTheme()
             }
         }
 
