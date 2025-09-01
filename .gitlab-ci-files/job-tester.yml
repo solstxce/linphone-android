@@ -2,7 +2,7 @@ job-android-tester:
 
   stage: test
   tags: [ "docker-test-liblinphone-lenovo-2-sdk " ]
-  image: gitlab.linphone.org:4567/bc/public/linphone-android/bc-dev-android:20230414_bullseye_jdk_17_cleaned
+  image: gitlab.linphone.org:4567/bc/public/linphone-android/bc-dev-android:20250901_add_hardware_accel_for_tests
 
   #only:
   #  - schedules

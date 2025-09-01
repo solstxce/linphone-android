@@ -31,8 +31,8 @@ RUN wget https://dl.google.com/android/repository/commandlinetools-linux-9477386
 # Update path to include all Android SDK tools
 ENV PATH $ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/tools:$ANDROID_HOME/tools/bin:$ANDROID_HOME/platform-tools:$PATH
 
-# Get the Android SDK
-RUN echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "tools" "platforms;android-33"
+# Get the Android SDK, and cmdlinetools + x86_64 hardware accel for tests
+RUN echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "tools" "platforms;android-33" "cmdline-tools;19.0" "system-images;android-33;default;x86_64"
 
 # Accept Android SDK licenses
 RUN yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
