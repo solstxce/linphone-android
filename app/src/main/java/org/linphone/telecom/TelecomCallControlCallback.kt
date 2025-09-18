@@ -143,7 +143,9 @@ class TelecomCallControlCallback(
         }.launchIn(scope)
 
         callControl.currentCallEndpoint.onEach { endpoint ->
-            var newEndpointToUse = endpoint
+            return@onEach
+
+            /*var newEndpointToUse = endpoint
             if (endpointUpdateRequestFromLinphone) {
                 Log.i("$TAG Linphone requests to use [${endpoint.name}] audio endpoint with type [${endpointTypeToString(endpoint.type)}]")
             } else {
@@ -193,7 +195,7 @@ class TelecomCallControlCallback(
                         }, 200)
                     }
                 }
-            }
+            }*/
         }.launchIn(scope)
 
         callControl.isMuted.onEach { muted ->

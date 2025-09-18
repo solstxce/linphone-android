@@ -95,7 +95,7 @@ class AudioUtils {
                 null
             }
 
-            if (!skipTelecom) {
+            /*if (!skipTelecom) {
                 val callId = currentCall?.callLog?.callId.orEmpty()
                 Log.i("$TAG Trying to change audio endpoint using Telecom Manager APIs")
                 val success = coreContext.telecomManager.applyAudioRouteToCallWithId(types, callId)
@@ -109,7 +109,9 @@ class AudioUtils {
             } else {
                 Log.i("$TAG Trying to change audio endpoint directly in Linphone SDK")
                 applyAudioRouteChangeInLinphone(currentCall, types, output)
-            }
+            }*/
+            Log.i("$TAG Trying to change audio endpoint directly in Linphone SDK")
+            applyAudioRouteChangeInLinphone(currentCall, types, output)
         }
 
         fun applyAudioRouteChangeInLinphone(
