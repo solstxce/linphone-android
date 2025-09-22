@@ -95,6 +95,26 @@ class AudioUtils {
                 null
             }
 
+            /*val audioManager = coreContext.context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            if (AudioDevice.Type.Bluetooth in types) {
+                val devices = audioManager.availableCommunicationDevices
+                for (device in devices) {
+                    if (device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO && device.isSink) {
+                        Log.i("$TAG [Telecom] Setting communication device: $device")
+                        audioManager.setCommunicationDevice(device)
+                    }
+                }
+            } else {
+                val devices = audioManager.availableCommunicationDevices
+                for (device in devices) {
+                    if (device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && device.isSink) {
+                        Log.i("$TAG [Telecom] Setting communication device: $device")
+                        audioManager.setCommunicationDevice(device)
+                    }
+                }
+            }*/
+
+            // applyAudioRouteChangeInLinphone(currentCall, types, output)
             if (!skipTelecom) {
                 val callId = currentCall?.callLog?.callId.orEmpty()
                 Log.i("$TAG Trying to change audio endpoint using Telecom Manager APIs")

@@ -26,13 +26,11 @@ import androidx.core.telecom.CallControlResult
 import androidx.core.telecom.CallControlScope
 import androidx.core.telecom.CallEndpointCompat
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.LinphoneApplication.Companion.corePreferences
-import org.linphone.core.AudioDevice
 import org.linphone.core.Call
 import org.linphone.core.CallListenerStub
 import org.linphone.core.Reason
@@ -143,14 +141,14 @@ class TelecomCallControlCallback(
         }.launchIn(scope)
 
         callControl.currentCallEndpoint.onEach { endpoint ->
-            var newEndpointToUse = endpoint
+            // var newEndpointToUse = endpoint
             if (endpointUpdateRequestFromLinphone) {
                 Log.i("$TAG Linphone requests to use [${endpoint.name}] audio endpoint with type [${endpointTypeToString(endpoint.type)}]")
             } else {
                 Log.i("$TAG Android requests us to use [${endpoint.name}] audio endpoint with type [${endpointTypeToString(endpoint.type)}]")
             }
 
-            val requestedEndpoint = latestLinphoneRequestedEndpoint
+            /*val requestedEndpoint = latestLinphoneRequestedEndpoint
             if (endpointUpdateRequestFromLinphone && requestedEndpoint != null && requestedEndpoint != endpoint) {
                 Log.w("$TAG WARNING: Linphone requested endpoint [${requestedEndpoint.name}] but Telecom Manager notified endpoint [${endpoint.name}], trying to use the one we requested anyway")
                 newEndpointToUse = requestedEndpoint
@@ -163,7 +161,13 @@ class TelecomCallControlCallback(
                 Log.w("$TAG Device isn't connected to Android Auto, do not follow system request to change audio endpoint to [${newEndpointToUse.name}] with type [${endpointTypeToString(type)}]")
                 return@onEach
             }
-            endpointUpdateRequestFromLinphone = false
+            endpointUpdateRequestFromLinphone = false*/
+            /*val type = endpoint.type
+            if (!endpointUpdateRequestFromLinphone && !coreContext.isConnectedToAndroidAuto && (type == CallEndpointCompat.Companion.TYPE_EARPIECE || type == CallEndpointCompat.Companion.TYPE_SPEAKER)) {
+                endpointUpdateRequestFromLinphone = false
+                Log.w("$TAG Device isn't connected to Android Auto, do not follow system request to change audio endpoint to [${endpoint.name}] with type [${endpointTypeToString(type)}]")
+                return@onEach
+            }
 
             // Change audio route in SDK, this way the usual listener will trigger
             // and we'll be able to update the UI accordingly
@@ -186,6 +190,7 @@ class TelecomCallControlCallback(
             }
             if (route.isNotEmpty()) {
                 coreContext.postOnCoreThread {
+                    Log.i("$TAG Requesting Linphone to change audio route to [$route]([${endpointTypeToString(endpoint.type)}])")
                     if (!AudioUtils.applyAudioRouteChangeInLinphone(call, route)) {
                         Log.w("$TAG Failed to apply audio route change, trying again in 200ms")
                         coreContext.postOnCoreThreadDelayed({
@@ -193,7 +198,7 @@ class TelecomCallControlCallback(
                         }, 200)
                     }
                 }
-            }
+            }*/
         }.launchIn(scope)
 
         callControl.isMuted.onEach { muted ->
@@ -224,7 +229,7 @@ class TelecomCallControlCallback(
         }.launchIn(scope)
     }
 
-    fun applyAudioRouteToCallWithId(routes: List<AudioDevice.Type>): Boolean {
+    /*fun applyAudioRouteToCallWithId(routes: List<AudioDevice.Type>): Boolean {
         Log.i("$TAG Looking for audio endpoint with type [${routes.first()}]")
 
         var wiredHeadsetFound = false
@@ -260,13 +265,14 @@ class TelecomCallControlCallback(
                     continue
                 }
 
+                var endpointChangeSuccessful = false
                 scope.launch {
                     Log.i("$TAG Requesting audio endpoint change to [${endpoint.name}] with type [${endpointTypeToString(endpoint.type)}]")
                     endpointUpdateRequestFromLinphone = true
                     latestLinphoneRequestedEndpoint = endpoint
                     var result: CallControlResult = callControl.requestEndpointChange(endpoint)
                     var attempts = 1
-                    while (result is CallControlResult.Error && attempts <= 10) {
+                    while (result is CallControlResult.Error && attempts <= 2) {
                         delay(100)
                         Log.i(
                             "$TAG Previous attempt failed [$result], requesting again audio endpoint change to [${endpoint.name}] with type [${endpointTypeToString(endpoint.type)}]"
@@ -282,10 +288,11 @@ class TelecomCallControlCallback(
                             "$TAG It took [$attempts] attempt(s) to change endpoint audio device..."
                         )
                         currentEndpoint = endpoint.type
+                        endpointChangeSuccessful = true
                     }
                 }
 
-                return true
+                return endpointChangeSuccessful
             }
         }
 
@@ -297,7 +304,7 @@ class TelecomCallControlCallback(
             Log.e("$TAG No matching endpoint found")
         }
         return false
-    }
+    }*/
 
     private fun answerCall() {
         val isVideo = LinphoneUtils.isVideoEnabled(call)

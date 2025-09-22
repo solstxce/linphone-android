@@ -20,6 +20,8 @@
 package org.linphone.telecom
 
 import android.content.Context
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import androidx.annotation.WorkerThread
 import androidx.core.telecom.CallAttributesCompat
 import androidx.core.telecom.CallException
@@ -29,13 +31,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.linphone.LinphoneApplication.Companion.coreContext
-import org.linphone.core.AudioDevice
 import org.linphone.core.Call
 import org.linphone.core.Core
 import org.linphone.core.CoreListenerStub
 import org.linphone.core.tools.Log
 import org.linphone.utils.LinphoneUtils
 import androidx.core.net.toUri
+import org.linphone.core.AudioDevice
+import org.linphone.utils.AudioUtils
 
 class TelecomManager
     @WorkerThread
@@ -66,6 +69,9 @@ class TelecomManager
         @WorkerThread
         override fun onLastCallEnded(core: Core) {
             currentlyFollowedCalls = 0
+            val audioManager = coreContext.context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            Log.i("$TAG Clearing communication device")
+            audioManager.clearCommunicationDevice()
         }
     }
 
@@ -87,6 +93,18 @@ class TelecomManager
         } catch (e: Exception) {
             Log.e("$TAG Can't init TelecomManager: $e")
         }
+
+        val listener =
+            AudioManager.OnCommunicationDeviceChangedListener { device -> // Handle changes
+                Log.i("$TAG Communication device changed: $device")
+                if (device?.type != AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
+                    AudioUtils.applyAudioRouteChangeInLinphone(null, listOf(AudioDevice.Type.Speaker), true)
+                } else {
+                    AudioUtils.applyAudioRouteChangeInLinphone(null, listOf(AudioDevice.Type.Bluetooth), true)
+                }
+            }
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audioManager.addOnCommunicationDeviceChangedListener(context.mainExecutor, listener)
     }
 
     @WorkerThread
@@ -214,12 +232,33 @@ class TelecomManager
         Log.i(
             "$TAG Looking for audio endpoint with type [${routes.first()}] for call with ID [$callId]"
         )
-        val callControlCallback = map[callId]
+        /*val callControlCallback = map[callId]
         if (callControlCallback == null) {
             Log.w("$TAG Failed to find callbacks for call with ID [$callId]")
             return false
         }
 
-        return callControlCallback.applyAudioRouteToCallWithId(routes)
+        return callControlCallback.applyAudioRouteToCallWithId(routes)*/
+        val audioManager = coreContext.context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        if (AudioDevice.Type.Bluetooth in routes) {
+            val devices = audioManager.availableCommunicationDevices
+            for (device in devices) {
+                if (device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO && device.isSink) {
+                    Log.i("$TAG [Telecom] Setting communication device: $device")
+                    audioManager.setCommunicationDevice(device)
+                    return true
+                }
+            }
+        } else {
+            val devices = audioManager.availableCommunicationDevices
+            for (device in devices) {
+                if (device.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && device.isSink) {
+                    Log.i("$TAG [Telecom] Setting communication device: $device")
+                    audioManager.setCommunicationDevice(device)
+                    return true
+                }
+            }
+        }
+        return false
     }
 }
