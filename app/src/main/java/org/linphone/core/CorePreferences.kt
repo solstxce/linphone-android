@@ -449,6 +449,10 @@ class CorePreferences
     val messageReceivedInVisibleConversationNotificationSound: String
         get() = context.filesDir.absolutePath + "/share/sounds/linphone/incoming_chat.wav"
 
+    @get:AnyThread
+    val ringtone: String
+        get() = context.filesDir.absolutePath + "/share/sounds/linphone/toy-mono.wav"
+
     @UiThread
     fun copyAssetsFromPackage() {
         copy("linphonerc_default", configPath)
