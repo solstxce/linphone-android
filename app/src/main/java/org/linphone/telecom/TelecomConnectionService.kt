@@ -104,8 +104,17 @@ class TelecomConnectionService : ConnectionService() {
         request: ConnectionRequest
     ): Connection {
         if (coreContext.core.callsNb == 0) {
-            Log.w("[Telecom Connection Service] No call in Core, aborting outgoing connection!")
-            return Connection.createCanceledConnection()
+            val uri = request.address
+            val address = coreContext.core.interpretUrl(uri.toString(), true)
+            if (address != null) {
+                Log.i(
+                    "[Telecom Connection Service] Starting call to [${address.asStringUriOnly()}]"
+                )
+                coreContext.startCall(address = address)
+            } else {
+                Log.w("[Telecom Connection Service] No call in Core, aborting outgoing connection!")
+                return Connection.createCanceledConnection()
+            }
         }
 
         val accountHandle = request.accountHandle

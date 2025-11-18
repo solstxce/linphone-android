@@ -20,6 +20,7 @@
 package org.linphone.activities.main
 
 import android.app.Dialog
+import android.app.role.RoleManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
@@ -260,6 +261,8 @@ class MainActivity : GenericActivity(), SnackBarActivity, NavController.OnDestin
             Log.d("[Main Activity] Found post create intent")
             handleIntentParams(intent)
         }
+
+        requestCallRedirectionRole()
     }
 
     override fun onDestroy() {
@@ -736,5 +739,18 @@ class MainActivity : GenericActivity(), SnackBarActivity, NavController.OnDestin
 
         dialog.show()
         authenticationRequiredDialog = dialog
+    }
+
+    private fun requestCallRedirectionRole() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            val roleManager: RoleManager = getSystemService(Context.ROLE_SERVICE) as RoleManager
+            // Check if the app needs to register call redirection role.
+            val shouldRequestRole = roleManager.isRoleAvailable(RoleManager.ROLE_CALL_REDIRECTION) &&
+                !roleManager.isRoleHeld(RoleManager.ROLE_CALL_REDIRECTION)
+            if (shouldRequestRole) {
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_REDIRECTION)
+                startActivityForResult(intent, 123456)
+            }
+        }
     }
 }
