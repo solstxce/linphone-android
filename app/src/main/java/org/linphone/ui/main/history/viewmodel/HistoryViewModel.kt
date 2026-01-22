@@ -154,11 +154,11 @@ class HistoryViewModel
                 val model = CallLogModel(callLog)
                 callLogModel.postValue(model)
 
-                val conference = callLog.wasConference()
-                isConferenceCallLog.postValue(conference)
+                val isConference = callLog.wasConference()
+                isConferenceCallLog.postValue(isConference)
                 meetingChatRoom = callLog.chatRoom
                 isChatRoomAvailable.postValue(meetingChatRoom != null)
-                if (conference) {
+                if (isConference) {
                     Log.i(
                         "$TAG Conference call log, chat room is ${ if (meetingChatRoom != null) "available" else "not available"}"
                     )

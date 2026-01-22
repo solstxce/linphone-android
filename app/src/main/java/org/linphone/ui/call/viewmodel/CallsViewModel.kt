@@ -29,6 +29,7 @@ import org.linphone.core.Core
 import org.linphone.core.CoreListenerStub
 import org.linphone.core.tools.Log
 import org.linphone.ui.GenericViewModel
+import org.linphone.ui.call.conference.viewmodel.ConferenceViewModel
 import org.linphone.ui.call.model.CallModel
 import org.linphone.utils.AppUtils
 import org.linphone.utils.Event
@@ -216,7 +217,7 @@ class CallsViewModel
     }
 
     @UiThread
-    fun mergeCallsIntoConference() {
+    fun mergeCallsIntoConference(conferenceModel: ConferenceViewModel) {
         coreContext.postOnCoreThread { core ->
             val callsCount = core.callsNb
             val defaultAccount = LinphoneUtils.getDefaultAccount()
@@ -234,6 +235,9 @@ class CallsViewModel
                 showRedToast(R.string.conference_failed_to_merge_calls_into_conference_toast, R.drawable.warning_circle)
             } else {
                 conference.addParticipants(core.calls)
+                val firstCall = core.calls.first()
+                conferenceModel.configureFromCall(firstCall)
+                goToActiveCallEvent.postValue(Event(false))
             }
         }
     }

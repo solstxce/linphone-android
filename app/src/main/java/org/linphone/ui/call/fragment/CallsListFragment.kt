@@ -169,7 +169,7 @@ class CallsListFragment : GenericCallFragment() {
 
         model.confirmEvent.observe(viewLifecycleOwner) {
             it.consume {
-                viewModel.mergeCallsIntoConference()
+                viewModel.mergeCallsIntoConference(callViewModel.conferenceModel)
                 dialog.dismiss()
             }
         }

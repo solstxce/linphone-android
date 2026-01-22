@@ -298,6 +298,7 @@ class ConferenceViewModel
     @WorkerThread
     fun destroy() {
         isCurrentCallInConference.postValue(false)
+
         if (::conference.isInitialized) {
             conference.removeListener(conferenceListener)
             participantDevices.value.orEmpty().forEach(ConferenceParticipantDeviceModel::destroy)
@@ -307,6 +308,15 @@ class ConferenceViewModel
     @WorkerThread
     fun configureFromCall(call: Call) {
         val conf = call.conference ?: return
+        val confSubject = conf.subjectUtf8.orEmpty()
+        Log.i(
+            "$TAG Configuring conference with subject [$confSubject] from call [${call.callLog.callId}]"
+        )
+        configure(conf)
+    }
+
+    @WorkerThread
+    private fun configure(conf: Conference) {
         if (::conference.isInitialized) {
             conference.removeListener(conferenceListener)
         }
@@ -314,6 +324,7 @@ class ConferenceViewModel
         isCurrentCallInConference.postValue(true)
         conference = conf
         conference.addListener(conferenceListener)
+        val core = conference.core
 
         val isIn = conference.isIn
         val state = conf.state
@@ -331,9 +342,6 @@ class ConferenceViewModel
         isConversationAvailable.postValue(chatEnabled)
 
         val confSubject = conference.subjectUtf8.orEmpty()
-        Log.i(
-            "$TAG Configuring conference with subject [$confSubject] from call [${call.callLog.callId}]"
-        )
         sipUri.postValue(conference.conferenceAddress?.asStringUriOnly())
         subject.postValue(confSubject)
 
@@ -345,15 +353,16 @@ class ConferenceViewModel
             }
         }
 
-        val currentLayout = getCurrentLayout(call)
+        val call = conf.call
+        val currentLayout = if (call == null) AUDIO_ONLY_LAYOUT else getCurrentLayout(call)
         conferenceLayout.postValue(currentLayout)
         if (currentLayout == GRID_LAYOUT && screenSharing) {
             Log.w(
                 "$TAG Conference has a participant sharing its screen, changing layout from mosaic to active speaker"
             )
             setNewLayout(ACTIVE_SPEAKER_LAYOUT)
-        } else if (currentLayout == AUDIO_ONLY_LAYOUT) {
-            val defaultLayout = call.core.defaultConferenceLayout.toInt()
+        } else if (call != null && currentLayout == AUDIO_ONLY_LAYOUT) {
+            val defaultLayout = core.defaultConferenceLayout.toInt()
             if (defaultLayout == Conference.Layout.ActiveSpeaker.toInt()) {
                 Log.w("$TAG Joined conference in audio only layout, switching to active speaker layout")
                 setNewLayout(ACTIVE_SPEAKER_LAYOUT)

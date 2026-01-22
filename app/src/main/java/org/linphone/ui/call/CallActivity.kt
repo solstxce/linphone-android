@@ -540,10 +540,10 @@ class CallActivity : GenericActivity() {
             }
             R.id.callsListFragment -> {
                 if (notInConference) {
-                    Log.i("$TAG Going calls list fragment to active call fragment")
+                    Log.i("$TAG Going from calls list fragment to active call fragment")
                     CallsListFragmentDirections.actionCallsListFragmentToActiveCallFragment()
                 } else {
-                    Log.i("$TAG Going calls list fragment to conference fragment")
+                    Log.i("$TAG Going from calls list fragment to conference fragment")
                     CallsListFragmentDirections.actionCallsListFragmentToActiveConferenceCallFragment()
                 }
             }
