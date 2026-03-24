@@ -21,10 +21,12 @@ package org.linphone.ui.main.sso.viewmodel
 
 import android.content.Intent
 import androidx.annotation.UiThread
+import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import kotlinx.coroutines.launch
+import net.openid.appauth.AppAuthConfiguration
 import net.openid.appauth.AuthState
 import net.openid.appauth.AuthorizationException
 import net.openid.appauth.AuthorizationRequest
@@ -39,10 +41,10 @@ import org.linphone.R
 import org.linphone.core.Factory
 import org.linphone.core.tools.Log
 import org.linphone.ui.GenericViewModel
+import org.linphone.ui.main.sso.utils.AppAuthConnectionBuilder
 import org.linphone.utils.Event
 import org.linphone.utils.FileUtils
 import org.linphone.utils.TimestampUtils
-import androidx.core.net.toUri
 
 class SingleSignOnViewModel
     @UiThread
@@ -127,9 +129,12 @@ class SingleSignOnViewModel
     @UiThread
     private fun singleSignOn() {
         Log.i("$TAG Fetch from issuer [$singleSignOnUrl]")
-        AuthorizationServiceConfiguration.fetchFromIssuer(
-            singleSignOnUrl.toUri(),
-            AuthorizationServiceConfiguration.RetrieveConfigurationCallback { serviceConfiguration, ex ->
+        val connectionBuilder = AppAuthConnectionBuilder(true)
+        val callback = object : AuthorizationServiceConfiguration.RetrieveConfigurationCallback {
+            override fun onFetchConfigurationCompleted(
+                serviceConfiguration: AuthorizationServiceConfiguration?,
+                ex: AuthorizationException?
+            ) {
                 if (ex != null) {
                     Log.e(
                         "$TAG Failed to fetch configuration from issuer [$singleSignOnUrl]: ${ex.errorDescription}"
@@ -137,13 +142,13 @@ class SingleSignOnViewModel
                     onErrorEvent.postValue(
                         Event("Failed to fetch configuration from issuer $singleSignOnUrl")
                     )
-                    return@RetrieveConfigurationCallback
+                    return
                 }
 
                 if (serviceConfiguration == null) {
                     Log.e("$TAG Service configuration is null!")
                     onErrorEvent.postValue(Event("Service configuration is null"))
-                    return@RetrieveConfigurationCallback
+                    return
                 }
 
                 if (!::authState.isInitialized) {
@@ -169,10 +174,19 @@ class SingleSignOnViewModel
                 }
 
                 val authRequest = authRequestBuilder.build()
-                authService = AuthorizationService(coreContext.context)
+                val authConfig = AppAuthConfiguration.Builder()
+                    .setConnectionBuilder(connectionBuilder)
+                    .build()
+                authService = AuthorizationService(coreContext.context, authConfig)
                 val authIntent = authService.getAuthorizationRequestIntent(authRequest)
                 startAuthIntentEvent.postValue(Event(authIntent))
             }
+        }
+
+        AuthorizationServiceConfiguration.fetchFromIssuer(
+            singleSignOnUrl.toUri(),
+            callback,
+            connectionBuilder
         )
     }
 
@@ -180,7 +194,10 @@ class SingleSignOnViewModel
     private fun performRefreshToken() {
         if (::authState.isInitialized) {
             if (!::authService.isInitialized) {
-                authService = AuthorizationService(coreContext.context)
+                val authConfig = AppAuthConfiguration.Builder()
+                    .setConnectionBuilder(AppAuthConnectionBuilder(true))
+                    .build()
+                authService = AuthorizationService(coreContext.context, authConfig)
             }
 
             val authStateJsonFile = File(corePreferences.ssoCacheFile)
