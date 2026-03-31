@@ -98,10 +98,6 @@ tasks.register("linphoneSdkSource") {
 }
 project.tasks.preBuild.dependsOn("linphoneSdkSource")
 
-configurations {
-    implementation { isCanBeResolved = true }
-}
-
 android {
     namespace = "org.linphone"
     compileSdk = 36
@@ -254,6 +250,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso)
+    androidTestImplementation(libs.androidx.espresso.intents)
+    androidTestImplementation(libs.androidx.uiautomator)
     androidTestImplementation(libs.cucumber.android)
     androidTestImplementation(libs.cucumber.junit)
 

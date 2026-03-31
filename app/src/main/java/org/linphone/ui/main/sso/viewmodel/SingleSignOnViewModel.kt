@@ -21,10 +21,12 @@ package org.linphone.ui.main.sso.viewmodel
 
 import android.content.Intent
 import androidx.annotation.UiThread
+import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import kotlinx.coroutines.launch
+import net.openid.appauth.AppAuthConfiguration
 import net.openid.appauth.AuthState
 import net.openid.appauth.AuthorizationException
 import net.openid.appauth.AuthorizationRequest
@@ -39,10 +41,10 @@ import org.linphone.R
 import org.linphone.core.Factory
 import org.linphone.core.tools.Log
 import org.linphone.ui.GenericViewModel
+import org.linphone.ui.main.sso.AppAuthConnectionBuilder
 import org.linphone.utils.Event
 import org.linphone.utils.FileUtils
 import org.linphone.utils.TimestampUtils
-import androidx.core.net.toUri
 
 class SingleSignOnViewModel
     @UiThread
@@ -51,19 +53,7 @@ class SingleSignOnViewModel
         private const val TAG = "[Single Sign On ViewModel]"
     }
 
-    val operationInProgress = MutableLiveData<Boolean>()
-
-    val singleSignOnProcessCompletedEvent: MutableLiveData<Event<Boolean>> by lazy {
-        MutableLiveData()
-    }
-
-    val startAuthIntentEvent: MutableLiveData<Event<Intent>> by lazy {
-        MutableLiveData()
-    }
-
-    val onErrorEvent: MutableLiveData<Event<String>> by lazy {
-        MutableLiveData()
-    }
+    val singleSignOnProcessCompletedEvent = MutableLiveData<Event<Boolean>>()
 
     private var clientId: String
     private val redirectUri: String
@@ -71,6 +61,16 @@ class SingleSignOnViewModel
     private var singleSignOnUrl = ""
 
     private var username: String = ""
+
+    val operationInProgress = MutableLiveData<Boolean>()
+
+    val startAuthIntentEvent: MutableLiveData<Event<Intent>> by lazy {
+        MutableLiveData<Event<Intent>>()
+    }
+
+    val onErrorEvent: MutableLiveData<Event<String>> by lazy {
+        MutableLiveData<Event<String>>()
+    }
 
     private lateinit var authState: AuthState
     private lateinit var authService: AuthorizationService
@@ -133,64 +133,72 @@ class SingleSignOnViewModel
     @UiThread
     private fun singleSignOn() {
         Log.i("$TAG Fetch from issuer [$singleSignOnUrl]")
-        operationInProgress.postValue(true)
+        val connectionBuilder = AppAuthConnectionBuilder(true)
+        val callback = AuthorizationServiceConfiguration.RetrieveConfigurationCallback { serviceConfiguration, ex ->
+            if (ex != null) {
+                Log.e(
+                    "$TAG Failed to fetch configuration from issuer [$singleSignOnUrl]: ${ex.errorDescription}"
+                )
+                onErrorEvent.postValue(
+                    Event("Failed to fetch configuration from issuer $singleSignOnUrl")
+                )
+                operationInProgress.postValue(false)
+                return@RetrieveConfigurationCallback
+            }
+
+            if (serviceConfiguration == null) {
+                Log.e("$TAG Service configuration is null!")
+                onErrorEvent.postValue(Event("Service configuration is null"))
+                operationInProgress.postValue(false)
+                return@RetrieveConfigurationCallback
+            }
+
+            if (!::authState.isInitialized) {
+                Log.i("$TAG Initializing AuthState object")
+                authState = AuthState(serviceConfiguration)
+                storeAuthStateAsJsonFile()
+            }
+
+            val authRequestBuilder = AuthorizationRequest.Builder(
+                serviceConfiguration, // the authorization service configuration
+                clientId, // the client ID, typically pre-registered and static
+                ResponseTypeValues.CODE, // the response_type value: we want a code
+                redirectUri.toUri() // the redirect URI to which the auth response is sent
+            )
+
+            // Needed for SDK to be able to refresh the token, otherwise it will return
+            // an invalid grant error with description "Session not active"
+            authRequestBuilder.setScopes("offline_access")
+
+            if (username.isNotEmpty() && corePreferences.useUsernameAsSingleSignOnLoginHint) {
+                Log.i("$TAG Using username [$username] as login hint")
+                authRequestBuilder.setLoginHint(username)
+            }
+
+            val authRequest = authRequestBuilder.build()
+            val authConfig = AppAuthConfiguration.Builder()
+                .setConnectionBuilder(connectionBuilder)
+                .build()
+            authService = AuthorizationService(coreContext.context, authConfig)
+            val authIntent = authService.getAuthorizationRequestIntent(authRequest)
+            startAuthIntentEvent.postValue(Event(authIntent))
+        }
+
         AuthorizationServiceConfiguration.fetchFromIssuer(
             singleSignOnUrl.toUri(),
-            AuthorizationServiceConfiguration.RetrieveConfigurationCallback { serviceConfiguration, ex ->
-                if (ex != null) {
-                    Log.e(
-                        "$TAG Failed to fetch configuration from issuer [$singleSignOnUrl]: ${ex.errorDescription}"
-                    )
-                    onErrorEvent.postValue(
-                        Event("Failed to fetch configuration from issuer $singleSignOnUrl")
-                    )
-                    operationInProgress.postValue(false)
-                    return@RetrieveConfigurationCallback
-                }
-
-                if (serviceConfiguration == null) {
-                    Log.e("$TAG Service configuration is null!")
-                    onErrorEvent.postValue(Event("Service configuration is null"))
-                    operationInProgress.postValue(false)
-                    return@RetrieveConfigurationCallback
-                }
-
-                if (!::authState.isInitialized) {
-                    Log.i("$TAG Initializing AuthState object")
-                    authState = AuthState(serviceConfiguration)
-                    storeAuthStateAsJsonFile()
-                }
-
-                val authRequestBuilder = AuthorizationRequest.Builder(
-                    serviceConfiguration, // the authorization service configuration
-                    clientId, // the client ID, typically pre-registered and static
-                    ResponseTypeValues.CODE, // the response_type value: we want a code
-                    redirectUri.toUri() // the redirect URI to which the auth response is sent
-                )
-
-                // Needed for SDK to be able to refresh the token, otherwise it will return
-                // an invalid grant error with description "Session not active"
-                authRequestBuilder.setScopes("offline_access")
-
-                if (username.isNotEmpty() && corePreferences.useUsernameAsSingleSignOnLoginHint) {
-                    Log.i("$TAG Using username [$username] as login hint")
-                    authRequestBuilder.setLoginHint(username)
-                }
-
-                val authRequest = authRequestBuilder.build()
-                authService = AuthorizationService(coreContext.context)
-                val authIntent = authService.getAuthorizationRequestIntent(authRequest)
-                startAuthIntentEvent.postValue(Event(authIntent))
-            }
+            callback,
+            connectionBuilder
         )
     }
 
     @UiThread
     private fun performRefreshToken() {
-        operationInProgress.postValue(true)
         if (::authState.isInitialized) {
             if (!::authService.isInitialized) {
-                authService = AuthorizationService(coreContext.context)
+                val authConfig = AppAuthConfiguration.Builder()
+                    .setConnectionBuilder(AppAuthConnectionBuilder(true))
+                    .build()
+                authService = AuthorizationService(coreContext.context, authConfig)
             }
 
             val authStateJsonFile = File(corePreferences.ssoCacheFile)

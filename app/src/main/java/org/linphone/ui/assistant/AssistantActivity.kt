@@ -55,6 +55,10 @@ class AssistantActivity : GenericActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        while (!coreContext.isReady()) {
+            Thread.sleep(50)
+        }
+
         binding = DataBindingUtil.setContentView(this, R.layout.assistant_activity)
         binding.lifecycleOwner = this
         setUpToastsArea(binding.toastsArea)
