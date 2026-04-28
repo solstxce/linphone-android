@@ -899,9 +899,10 @@ class CoreContext
         address: Address,
         callParams: CallParams? = null,
         forceZRTP: Boolean = false,
-        localAddress: Address? = null
+        localAddress: Address? = null,
+        skipNetworkReachableCheck: Boolean = false
     ) {
-        if (!core.isNetworkReachable) {
+        if (!skipNetworkReachableCheck && !core.isNetworkReachable) {
             Log.e("$TAG Network unreachable, abort outgoing call")
             return
         }

@@ -862,11 +862,12 @@ class MainActivity : GenericActivity() {
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { isGranted ->
-
+        requestCallRedirectionRole()
     }
 
     private fun requestCallRedirectionRole() {
         requestPermissionLauncher.launch(arrayOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_PHONE_NUMBERS))
+
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             val roleManager: RoleManager = getSystemService(Context.ROLE_SERVICE) as RoleManager
             // Check if the app needs to register call redirection role.

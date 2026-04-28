@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2010-2025 Belledonne Communications SARL.
+ * Copyright (c) 2010-2026 Belledonne Communications SARL.
  *
  * This file is part of linphone-android
  * (see https://www.linphone.org).
@@ -19,16 +19,22 @@
  */
 package org.linphone.telecom
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.telecom.CallRedirectionService
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
-import android.telecom.TelecomManager
 import androidx.annotation.RequiresApi
+import androidx.annotation.WorkerThread
 import androidx.core.net.toUri
 import org.linphone.LinphoneApplication.Companion.coreContext
+import org.linphone.R
+import org.linphone.contacts.getListOfSipAddresses
+import org.linphone.core.GlobalState
 import org.linphone.core.tools.Log
 
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -37,37 +43,123 @@ class TelecomRedirectionService : CallRedirectionService() {
         private const val TAG = "[Telecom Redirection Service]"
     }
 
+    override fun onCreate() {
+        Log.i("$TAG onCreate")
+        super.onCreate()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Log.i("$TAG onStartCommand")
+        return super.onStartCommand(intent, flags, startId)
+    }
+
+    override fun onDestroy() {
+        Log.i("$TAG onDestroy")
+        super.onDestroy()
+    }
+
     override fun onPlaceCall(
         handle: Uri,
         initialPhoneAccount: PhoneAccountHandle,
         allowInteractiveResponse: Boolean
     ) {
         Log.i("$TAG onPlaceCall called with URI [$handle]")
+        while (!coreContext.isReady()) {
+            Thread.sleep(50)
+        }
+        Log.i("$TAG CoreContext is ready")
+        while (coreContext.core.globalState != GlobalState.On) {
+            Thread.sleep(50)
+        }
+        Log.i("$TAG Core is ON")
 
         if (handle.scheme != "tel") {
+            Log.w("$TAG URI isn't using tel: scheme, placing call unmodified!")
             placeCallUnmodified()
             return
         }
 
-        val number = handle.toString().substring("tel:".length)
+        val number = handle.schemeSpecificPart
         Log.i("$TAG Extracted number [$number] from tel: URI")
 
-        val telecomManager: TelecomManager = coreContext.context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-        val phoneAccountHandleList: List<PhoneAccountHandle> = telecomManager.selfManagedPhoneAccounts
-        var found = false
-        for (phoneAccountHandle in phoneAccountHandleList) {
-            val phoneAccount: PhoneAccount =
-                telecomManager.getPhoneAccount(phoneAccountHandle)
-            Log.i("$TAG handle [$phoneAccountHandle] componentName = ${phoneAccountHandle.componentName}")
-            if (phoneAccountHandle.componentName.packageName == coreContext.context.packageName) {
-                Log.i("$TAG PLACING CALL!")
-                redirectCall("sip:sylvain@sip.linphone.org".toUri(), phoneAccountHandle, allowInteractiveResponse)
-                found = true
+        val phoneAccount = getPhoneAccount(coreContext.context)
+        val linphoneAccountHandle = phoneAccount.accountHandle
+        Log.i("$TAG Found account handle [$linphoneAccountHandle] from phone account [$phoneAccount]")
+        if (linphoneAccountHandle != null) {
+            val sipUri = getSipAddressAssociatedToPhoneNumber(number)
+            if (sipUri != null) {
+                redirectCall(sipUri.toUri(), linphoneAccountHandle, false)
+            } else {
+                placeCallUnmodified()
             }
-        }
-        if (!found) {
-            Log.i("$TAG No matching phone account handle found :'(")
+        } else {
+            Log.w("$TAG No account handle found, placing call unmodified!")
             placeCallUnmodified()
         }
+    }
+
+    @WorkerThread
+    private fun getPhoneAccount(context: Context): PhoneAccount {
+        val accountHandle = PhoneAccountHandle(
+            ComponentName(context, TelecomConnectionService::class.java),
+            context.packageName
+        )
+        // Take care that identity may be parsed, otherwise Android OS may crash during startup
+        // and user will have to do a factory reset...
+        val identity = coreContext.core.defaultAccount?.params?.identityAddress?.asStringUriOnly()
+            ?: coreContext.core.createPrimaryContactParsed()?.asStringUriOnly()
+            ?: "sip:linphone.android@sip.linphone.org"
+
+        val address = identity.toUri()
+        val account = PhoneAccount.builder(accountHandle, context.getString(R.string.app_name))
+            .setAddress(address)
+            .setIcon(Icon.createWithResource(context, R.drawable.linphone_notification))
+            .setCapabilities(PhoneAccount.CAPABILITY_CONNECTION_MANAGER)
+            .setHighlightColor(context.getColor(R.color.main1_500))
+            .setShortDescription(context.getString(R.string.app_name))
+            .setSupportedUriSchemes(listOf(PhoneAccount.SCHEME_SIP))
+            .build()
+        
+        val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as android.telecom.TelecomManager
+        try {
+            telecomManager.registerPhoneAccount(account)
+            Log.i("$TAG Phone account created: $account")
+        } catch (uoe: UnsupportedOperationException) {
+            Log.e("$TAG Unsupported Operation Exception: $uoe")
+        } catch (e: Exception) {
+            Log.e("$TAG Exception: $e")
+        }
+        return account
+    }
+
+    @WorkerThread
+    private fun getSipAddressAssociatedToPhoneNumber(number: String): String? {
+        val friend = coreContext.core.findFriendByPhoneNumber(number)
+        if (friend != null) {
+            Log.i("$TAG Found friend [${friend.name}] for phone number [number]")
+            return friend.getListOfSipAddresses().firstOrNull()?.asStringUriOnly()
+            /*val presenceModel = friend.getPresenceModelForUriOrTel(number)
+            val hasPresenceInfo = !presenceModel?.contact.isNullOrEmpty()
+            if (presenceModel != null && hasPresenceInfo) {
+                val contact = presenceModel.contact
+                if (!contact.isNullOrEmpty()) {
+                    Log.i("$TAG Presence model has contact address [$contact]")
+                    val address = coreContext.core.interpretUrl(contact, false)
+                    if (address != null) {
+                        address.clean() // To remove ;user=phone
+                        return address.asStringUriOnly()
+                    } else {
+                        Log.e("$TAG Failed to parse contact address [$contact] as SIP address!")
+                    }
+                } else {
+                    Log.e("$TAG Presence model has info but no contact address!")
+                }
+            } else {
+                Log.i("$TAG No presence information for contact [${friend.name}] and phone number [$number]")
+            }*/
+        } else {
+            Log.i("$TAG No friend matching phone number [$number]")
+        }
+        return null
     }
 }
