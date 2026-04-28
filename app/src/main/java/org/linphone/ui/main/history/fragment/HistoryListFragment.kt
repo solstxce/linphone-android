@@ -278,6 +278,8 @@ class HistoryListFragment : AbstractMainFragment() {
             Log.i("$TAG Keep app alive setting is enabled, refreshing view just in case")
             listViewModel.filter()
         }
+
+        listViewModel.explicitSyncCallLog()
     }
 
     private fun copyNumberOrAddressToClipboard(value: String) {

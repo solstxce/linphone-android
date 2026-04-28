@@ -23,8 +23,10 @@ import androidx.annotation.UiThread
 import androidx.annotation.WorkerThread
 import androidx.lifecycle.MutableLiveData
 import org.linphone.LinphoneApplication.Companion.coreContext
+import org.linphone.R
 import org.linphone.contacts.ContactsManager
 import org.linphone.core.CallLog
+import org.linphone.core.ChatRoom
 import org.linphone.core.Core
 import org.linphone.core.CoreListenerStub
 import org.linphone.core.Friend
@@ -32,6 +34,7 @@ import org.linphone.core.GlobalState
 import org.linphone.core.tools.Log
 import org.linphone.ui.main.history.model.CallLogModel
 import org.linphone.ui.main.viewmodel.AbstractMainViewModel
+import org.linphone.utils.AppUtils
 import org.linphone.utils.Event
 import org.linphone.utils.LinphoneUtils
 
@@ -175,5 +178,32 @@ class HistoryListViewModel
 
         val friendName = model.avatarModel.friend.name ?: LinphoneUtils.getDisplayName(model.address)
         return friendName.contains(filter, ignoreCase = true) || model.address.asStringUriOnly().contains(filter, ignoreCase = true)
+    }
+
+    @WorkerThread
+    fun explicitSyncCallLog() {
+        coreContext.core.defaultAccount?.also { account ->
+            val params = coreContext.core.createConferenceParams(null)
+            params.isChatEnabled = true
+            params.isGroupEnabled = false
+            params.subject = AppUtils.getString(R.string.conversation_one_to_one_hidden_subject)
+            params.account = account
+            params.chatParams?.backend = ChatRoom.Backend.Basic
+
+            val localAddress = account.params.identityAddress
+            val participants = arrayOf(localAddress)
+
+            var room = coreContext.core.searchChatRoom(params, localAddress, null, participants)
+            if (room == null) {
+                room = coreContext.core.createChatRoom(params, participants)
+            }
+            if (room != null) {
+                coreContext.core.callLogs.forEach {
+                    val message = room.createMessageFromCallLog(it)
+                    message.send()
+                }
+            }
+        }
+
     }
 }
