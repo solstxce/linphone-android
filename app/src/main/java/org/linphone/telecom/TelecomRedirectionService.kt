@@ -32,6 +32,7 @@ import androidx.annotation.RequiresApi
 import androidx.annotation.WorkerThread
 import androidx.core.net.toUri
 import org.linphone.LinphoneApplication.Companion.coreContext
+import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.R
 import org.linphone.contacts.getListOfSipAddresses
 import org.linphone.core.GlobalState
@@ -73,8 +74,14 @@ class TelecomRedirectionService : CallRedirectionService() {
         }
         Log.i("$TAG Core is ON")
 
+        if (!corePreferences.useCallRedirectionService) {
+            Log.i("$TAG Use of call redirection service is OFF, placing call unmodified")
+            placeCallUnmodified()
+            return
+        }
+
         if (handle.scheme != "tel") {
-            Log.w("$TAG URI isn't using tel: scheme, placing call unmodified!")
+            Log.i("$TAG URI isn't using tel: scheme, placing call unmodified")
             placeCallUnmodified()
             return
         }

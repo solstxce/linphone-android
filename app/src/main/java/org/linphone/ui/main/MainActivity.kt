@@ -91,7 +91,7 @@ class MainActivity : GenericActivity() {
         private const val CHAT_FRAGMENT_ID = 3
         private const val MEETINGS_FRAGMENT_ID = 4
 
-        private const val REDIRECT_ROLE_REQUEST_CODE = 1
+        private const val REDIRECT_ROLE_REQUEST_CODE = 101
 
         const val ARGUMENTS_CHAT = "Chat"
         const val ARGUMENTS_CONVERSATION_ID = "ConversationId"
@@ -396,7 +396,12 @@ class MainActivity : GenericActivity() {
             handleIntent(intent)
         }
 
-        requestCallRedirectionRole()
+        if (corePreferences.useCallRedirectionService) {
+            Log.i(
+                "$TAG Call redirection service enabled, making sure we have the required permissions and role granted"
+            )
+            requestCallRedirectionRole()
+        }
     }
 
     override fun onPause() {
@@ -861,8 +866,15 @@ class MainActivity : GenericActivity() {
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { isGranted ->
-        requestCallRedirectionRole()
+    ) { permissions ->
+        for (permission in permissions) {
+            val isGranted = permission.value
+            if (isGranted) {
+                Log.i("$TAG [${permission.key}] permission has been granted")
+            } else {
+                Log.w("$TAG [${permission.key}] permission has been denied!")
+            }
+        }
     }
 
     private fun requestCallRedirectionRole() {
@@ -874,8 +886,11 @@ class MainActivity : GenericActivity() {
             val shouldRequestRole = roleManager.isRoleAvailable(RoleManager.ROLE_CALL_REDIRECTION) &&
                     !roleManager.isRoleHeld(RoleManager.ROLE_CALL_REDIRECTION)
             if (shouldRequestRole) {
+                Log.i("$TAG Starting intent to request Linphone be used as Call Redirection")
                 val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_REDIRECTION)
                 startActivityForResult(intent, REDIRECT_ROLE_REQUEST_CODE)
+            } else {
+                Log.i("$TAG Linphone is already defined as Call Redirection")
             }
         }
     }
