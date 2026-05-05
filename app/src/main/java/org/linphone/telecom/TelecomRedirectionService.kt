@@ -70,7 +70,6 @@ class TelecomRedirectionService : CallRedirectionService() {
         while (coreContext.core.globalState != GlobalState.On) {
             Thread.sleep(50)
         }
-        Log.i("$TAG onPlaceCall called with URI [$handle]")
 
         if (!corePreferences.useCallRedirectionService) {
             Log.i("$TAG Use of call redirection service is OFF, placing call unmodified")
@@ -111,7 +110,6 @@ class TelecomRedirectionService : CallRedirectionService() {
             ComponentName(context, TelecomConnectionService::class.java),
             context.packageName
         )
-
         val identity = coreContext.core.defaultAccount?.params?.identityAddress?.asStringUriOnly()
             ?: coreContext.core.createPrimaryContactParsed()?.asStringUriOnly()
             ?: "sip:linphone.android@sip.linphone.org"
@@ -125,7 +123,7 @@ class TelecomRedirectionService : CallRedirectionService() {
             .setShortDescription(context.getString(R.string.app_name))
             .setSupportedUriSchemes(listOf(PhoneAccount.SCHEME_SIP))
             .build()
-        
+
         val telecomManager = context.getSystemService(TELECOM_SERVICE) as android.telecom.TelecomManager
         try {
             telecomManager.registerPhoneAccount(account)
