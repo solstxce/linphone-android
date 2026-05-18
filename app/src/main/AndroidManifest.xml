@@ -129,6 +129,10 @@
                 <data android:scheme="linphone-config" />
             </intent-filter>
 
+            <intent-filter>
+                <action android:name="android.telecom.action.CALL_BACK" />
+            </intent-filter>
+
         </activity>
 
         <activity

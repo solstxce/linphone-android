@@ -225,5 +225,12 @@ class Compatibility {
 
             return ActivityOptions.makeBasic()
         }
+
+        fun getExtraUuidFromIntent(intent: Intent): String? {
+            if (Version.sdkAboveOrEqual(Version.API36_ANDROID_16_BAKLAVA)) {
+                return Api36Compatibility.getExtraUuidFromIntent(intent)
+            }
+            return null
+        }
     }
 }

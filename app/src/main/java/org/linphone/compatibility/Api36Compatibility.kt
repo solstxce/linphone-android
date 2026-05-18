@@ -20,7 +20,9 @@
 package org.linphone.compatibility
 
 import android.app.ActivityOptions
+import android.content.Intent
 import android.os.Build
+import android.telecom.TelecomManager
 import androidx.annotation.RequiresApi
 
 @RequiresApi(Build.VERSION_CODES.BAKLAVA)
@@ -38,6 +40,10 @@ class Api36Compatibility {
                     ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
             }
             return options
+        }
+
+        fun getExtraUuidFromIntent(intent: Intent): String? {
+            return intent.getStringExtra(TelecomManager.EXTRA_UUID)
         }
     }
 }

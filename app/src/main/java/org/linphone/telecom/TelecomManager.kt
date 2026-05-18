@@ -35,6 +35,7 @@ import org.linphone.core.CoreListenerStub
 import org.linphone.core.tools.Log
 import org.linphone.utils.LinphoneUtils
 import androidx.core.net.toUri
+import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.compatibility.Compatibility
 
 class TelecomManager
@@ -118,6 +119,13 @@ class TelecomManager
             CallAttributesCompat.CALL_TYPE_VIDEO_CALL
         }
 
+        val excludeLogFromNativeDialer = !corePreferences.useCallRedirectionService
+        if (excludeLogFromNativeDialer) {
+            Log.i("$TAG Call log will be excluded from native dialer app (legacy behavior)")
+        } else {
+            Log.i("$TAG Call log will be displayed in native dialer app (if supported by native dialer)")
+        }
+
         scope.launch {
             try {
                 val callAttributes = CallAttributesCompat(
@@ -126,7 +134,7 @@ class TelecomManager
                     direction,
                     type,
                     capabilities,
-                    isLogExcluded = true
+                    isLogExcluded = excludeLogFromNativeDialer
                 )
                 Log.i("$TAG Adding call to Telecom's CallsManager with attributes [$callAttributes]")
 
@@ -170,13 +178,22 @@ class TelecomManager
                     // We must first call setCallback on callControlScope before using it
                     callbacks.onCallControlCallbackSet()
                     currentlyFollowedCalls += 1
-                    Log.i("$TAG Call added to Telecom's CallsManager")
+
+                    val callUuid = getCallId()
+                    Log.i("$TAG Call with UUID [$callUuid] added to Telecom's CallsManager")
 
                     coreContext.postOnCoreThread {
                         val callId = call.callLog.callId.orEmpty()
                         if (callId.isNotEmpty()) {
                             Log.i("$TAG Storing our callbacks for call ID [$callId]")
                             map[callId] = callbacks
+                        }
+
+                        if (corePreferences.useCallRedirectionService) {
+                            coreContext.postOnMainThread {
+                                Log.i("$TAG Call redirection service is enabled, trying to start call activity")
+                                coreContext.showCallActivity()
+                            }
                         }
                     }
                 }

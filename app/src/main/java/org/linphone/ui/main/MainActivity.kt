@@ -30,6 +30,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Parcelable
+import android.telecom.TelecomManager
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -600,6 +601,10 @@ class MainActivity : GenericActivity() {
                     Log.i("$TAG Found chat room locus intent extra: $locus")
                     handleLocusOrShortcut(locus)
                 }
+            }
+            TelecomManager.ACTION_CALL_BACK -> {
+                val uuid = Compatibility.getExtraUuidFromIntent(intent)
+                Log.i("$TAG Received TelecomManager.ACTION_CALL_BACK with extra UUID [$uuid]")
             }
             else -> {
                 handleMainIntent(intent)
