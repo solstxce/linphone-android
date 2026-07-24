@@ -356,6 +356,13 @@ class CorePreferences
         }
 
     @get:AnyThread @set:WorkerThread
+    var lastManuallyDialedNumber: String
+        get() = config.getString("ui", "last_manually_dialed_number", "")!!
+        set(value) {
+            config.setString("ui", "last_manually_dialed_number", value)
+        }
+
+    @get:AnyThread @set:WorkerThread
     var themeMainColor: String
         get() = config.getString("ui", "theme_main_color", "orange")!!
         set(value) {

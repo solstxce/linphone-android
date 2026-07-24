@@ -163,6 +163,13 @@ class StartCallFragment : GenericAddressPickerFragment() {
             }
         }
 
+        viewModel.displayLastDialedNumberEvent.observe(viewLifecycleOwner) {
+            it.consume { number ->
+                binding.searchBar.setText(number)
+                binding.searchBar.setSelection(number.length)
+            }
+        }
+
         viewModel.requestKeyboardVisibilityChangedEvent.observe(viewLifecycleOwner) {
             it.consume { show ->
                 if (show) {
