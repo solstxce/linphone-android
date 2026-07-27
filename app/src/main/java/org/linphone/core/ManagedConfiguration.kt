@@ -64,12 +64,12 @@ object ManagedConfiguration {
         val rootCa = restrictions.getString(KEY_ROOT_CA).orEmpty()
         val xmlConfig = restrictions.getString(KEY_XML_CONFIG).orEmpty()
 
-        val currentProvisioningUri = core.provisioningUri
-
         if (xmlConfig.isNotBlank()) {
             Log.w("$TAG Updating  configuration from managed configuration xmlConfig = [$xmlConfig]")
             core.config.loadFromXmlString(xmlConfig)
         }
+
+        val currentProvisioningUri = core.provisioningUri
 
         if (rootCa.isNotBlank() && rootCa != core.rootCa) {
             Log.w("$TAG Updating root CA from managed configuration $rootCa")
