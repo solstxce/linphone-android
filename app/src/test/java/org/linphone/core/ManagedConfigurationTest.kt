@@ -122,6 +122,7 @@ class ManagedConfigurationTest {
     @Test
     fun `empty restrictions trigger resetConfig and post the removed event`() {
         pushRestrictions()
+        every { corePreferencesMock.isMdmConfigured } returns true
         every { core.globalState } returns GlobalState.Off
 
         ManagedConfiguration.applyMdmConfigToCore(context, core)

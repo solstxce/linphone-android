@@ -36,6 +36,7 @@ import org.linphone.core.Friend
 import org.linphone.core.MediaDirection
 import org.linphone.core.tools.Log
 import org.linphone.ui.main.history.model.NumpadModel
+import org.linphone.ui.main.history.model.RedialHelper
 import org.linphone.ui.main.viewmodel.AddressSelectionViewModel
 import org.linphone.utils.Event
 import org.linphone.utils.LinphoneUtils
@@ -70,6 +71,10 @@ class StartCallViewModel
     }
 
     val clearSearchBarEvent: MutableLiveData<Event<Boolean>> by lazy {
+        MutableLiveData()
+    }
+
+    val displayLastDialedNumberEvent: MutableLiveData<Event<String>> by lazy {
         MutableLiveData()
     }
 
@@ -127,19 +132,34 @@ class StartCallViewModel
             },
             { // OnCallClicked
                 val suggestion = searchFilter.value.orEmpty()
-                if (suggestion.isNotEmpty()) {
-                    Log.i("$TAG Using numpad dial button to call [$suggestion]")
-                    coreContext.postOnCoreThread { core ->
-                        val address = core.interpretUrl(
+                coreContext.postOnCoreThread { core ->
+                    when (
+                        val action = RedialHelper.onCallButtonPressed(
                             suggestion,
-                            LinphoneUtils.applyInternationalPrefix()
+                            corePreferences.lastManuallyDialedNumber
                         )
-                        if (address != null) {
-                            Log.i("$TAG Calling [${address.asStringUriOnly()}]")
-                            coreContext.startAudioCall(address)
-                            leaveFragmentEvent.postValue(Event(true))
-                        } else {
-                            Log.e("$TAG Failed to parse [$suggestion] as SIP address")
+                    ) {
+                        is RedialHelper.Action.DisplayLastDialedNumber -> {
+                            Log.i("$TAG Numpad dial button pressed with empty input, displaying last manually dialed number [${action.number}]")
+                            displayLastDialedNumberEvent.postValue(Event(action.number))
+                        }
+                        is RedialHelper.Action.Call -> {
+                            Log.i("$TAG Using numpad dial button to call [${action.number}]")
+                            val address = core.interpretUrl(
+                                action.number,
+                                LinphoneUtils.applyInternationalPrefix()
+                            )
+                            if (address != null) {
+                                Log.i("$TAG Calling [${address.asStringUriOnly()}]")
+                                corePreferences.lastManuallyDialedNumber = action.number
+                                coreContext.startAudioCall(address)
+                                leaveFragmentEvent.postValue(Event(true))
+                            } else {
+                                Log.e("$TAG Failed to parse [${action.number}] as SIP address")
+                            }
+                        }
+                        RedialHelper.Action.DoNothing -> {
+                            Log.i("$TAG Numpad dial button pressed with empty input but no number was manually dialed before, doing nothing")
                         }
                     }
                 }

@@ -32,8 +32,15 @@ dotsIndicator = "5.1.1"
 photoview = "2.3.0"
 openidAppauth = "0.11.1"
 linphone = "5.6.+"
+
 junit = "4.13.2"
-mockk = "1.13.13"
+mockk = "1.14.11"
+#noinspection NewerVersionAvailable
+cucumber = "7.18.1"
+test = "1.7.0"
+monitor = "1.8.0"
+espresso = "3.7.0"
+uiautomator = "2.4.0"
 
 [libraries]
 androidx-annotations = { group = "androidx.annotation", name = "annotation", version.ref = "annotations" }
@@ -74,6 +81,15 @@ linphone = { group = "org.linphone", name = "linphone-sdk-android", version.ref 
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+cucumber-android = { group = "io.cucumber", name = "cucumber-android", version.ref = "cucumber" }
+cucumber-junit = { group = "io.cucumber", name = "cucumber-junit", version.ref = "cucumber" }
+androidx-test-core = { group = "androidx.test", name = "core", version.ref = "test" }
+androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "test" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "test" }
+androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "monitor" }
+androidx-espresso = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
+androidx-espresso-intents = { group = "androidx.test.espresso", name = "espresso-intents", version.ref = "espresso" }
+androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

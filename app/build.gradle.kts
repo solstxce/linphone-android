@@ -83,10 +83,6 @@ try {
 }
 println("Computed git version: $gitVersion")
 
-configurations {
-    implementation { isCanBeResolved = true }
-}
-
 tasks.register("linphoneSdkSource") {
     doLast {
         configurations.implementation.get().incoming.resolutionResult.allComponents.forEach {
@@ -97,6 +93,10 @@ tasks.register("linphoneSdkSource") {
     }
 }
 project.tasks.preBuild.dependsOn("linphoneSdkSource")
+
+configurations {
+    implementation { isCanBeResolved = true }
+}
 
 android {
     namespace = "org.linphone"
@@ -115,6 +115,9 @@ android {
             //noinspection ChromeOsAbiSupport
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
+
+        testApplicationId = "$packageName.test"
+        testInstrumentationRunner = "org.linphone.test.CucumberTestInstrumentation"
     }
 
     applicationVariants.all {
@@ -219,12 +222,41 @@ android {
         abortOnError = false
     }
 
+    sourceSets {
+        getByName("androidTest").assets.srcDirs("src/androidTest/assets")
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
+        managedDevices {
+            localDevices {
+                // Use ./gradlew pixel9api35arm64DebugAndroidTest to execute tests on this device
+                create("pixel9api35arm64") {
+                    device = "Pixel 9"
+                    apiLevel = 35
+                    // systemImageSource = "aosp", "google-atd", "aosp-atd"
+                    systemImageSource = "google"
+                    // testedAbi = "x86_64"
+                    testedAbi = "arm64-v8a"
+                }
+            }
+        }
     }
 }
 
 dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    androidTestImplementation(libs.androidx.monitor)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.espresso)
+    androidTestImplementation(libs.androidx.espresso.intents)
+    androidTestImplementation(libs.androidx.uiautomator)
+    androidTestImplementation(libs.cucumber.android)
+    androidTestImplementation(libs.cucumber.junit)
+
     implementation(libs.androidx.annotations)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraint.layout)
@@ -271,9 +303,6 @@ dependencies {
     implementation(libs.openid.appauth)
 
     implementation(libs.linphone)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.mockk)
 }
 
 configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
