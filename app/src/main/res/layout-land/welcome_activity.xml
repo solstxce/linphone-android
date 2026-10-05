@@ -25,7 +25,7 @@
             <androidx.appcompat.widget.AppCompatTextView
                 android:onClick="@{skipClickListener}"
                 style="@style/default_text_style_600"
-                android:id="@+id/skip"
+                android:id="@+id/welcome_skip"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
@@ -41,7 +41,7 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 style="@style/default_text_style_800"
-                android:id="@+id/title_first_line"
+                android:id="@+id/welcome_title_first_line"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="65dp"
@@ -53,22 +53,22 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 style="@style/default_text_style_800"
-                android:id="@+id/title_second_line"
+                android:id="@+id/welcome_title_second_line"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:text="@string/welcome_page_subtitle"
                 android:textColor="?attr/color_text"
                 android:textSize="26sp"
-                app:layout_constraintBottom_toBottomOf="@id/title_first_line"
-                app:layout_constraintStart_toEndOf="@id/title_first_line"/>
+                app:layout_constraintBottom_toBottomOf="@id/welcome_title_first_line"
+                app:layout_constraintStart_toEndOf="@id/welcome_title_first_line"/>
 
             <androidx.viewpager2.widget.ViewPager2
                 android:id="@+id/pager"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:layout_marginBottom="20dp"
-                app:layout_constraintTop_toBottomOf="@id/title_second_line"
+                app:layout_constraintTop_toBottomOf="@id/welcome_title_second_line"
                 app:layout_constraintBottom_toTopOf="@id/dots_indicator"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"/>
@@ -86,14 +86,14 @@
                 app:selectedDotColor="?attr/color_main1_500"
                 app:progressMode="false"
                 app:layout_constraintTop_toBottomOf="@id/pager"
-                app:layout_constraintBottom_toTopOf="@id/next"
+                app:layout_constraintBottom_toTopOf="@id/welcome_next"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:onClick="@{nextClickListener}"
                 style="@style/primary_button_label_style"
-                android:id="@+id/next"
+                android:id="@+id/welcome_next"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"

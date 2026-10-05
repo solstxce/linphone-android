@@ -34,95 +34,48 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.espresso.matcher.ViewMatchers.withTagValue
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.ActivityTestRule
-import androidx.test.rule.GrantPermissionRule
-import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiSelector
 import io.cucumber.java.After
 import io.cucumber.java.Before
+import io.cucumber.java.Scenario
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.Matchers.`is`
-import org.junit.Rule
+import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.R
 import org.linphone.ui.main.MainActivity
 
 @LargeTest
 class ContactsTests {
-    @JvmField
-    @Rule
-    var activityTestRule: ActivityTestRule<MainActivity> =
-        ActivityTestRule(MainActivity::class.java, false, false)
 
-    @JvmField
-    @Rule
-    var grantPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(
-        android.Manifest.permission.READ_CONTACTS
-    )
+    var activityTestRule: ActivityTestRule<MainActivity> = ActivityTestRule(MainActivity::class.java, false, false)
 
     @Before
-    fun setup() {
+    fun before(scenario: Scenario) {
+        // Hooks are global: only run them for the feature(s) this class implements
+        if (!scenario.isFeature("contacts/")) return
+
+        // Skip welcome activity
+        if (corePreferences.firstLaunch) {
+            corePreferences.firstLaunch = false
+        }
+
+        setupTestDnsEntries()
         Intents.init()
         activityTestRule.launchActivity(Intent())
 
-        // Make sure welcome page is dismissed if any
-        try {
-            onView(withId(R.id.title_first_line)).check(matches(isDisplayed()))
-            onView(withId(R.id.skip)).perform(click())
-            onView(withId(R.id.grant_permissions_title)).check(matches(isDisplayed()))
-        } catch (e: Exception) {
-            // If the view is not found, welcome page might already been skipped
-        }
-
-        // Make sure permissions are granted
-        try {
-            onView(withId(R.id.grant_permissions_title)).check(matches(isDisplayed()))
-            onView(withId(R.id.grant_all_permissions)).check(matches(isDisplayed()))
-            onView(withId(R.id.grant_all_permissions)).perform(click())
-
-            // Handle system permission dialogs if they appear
-            val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-            var allowButton =
-                device.findObject(UiSelector().textMatches("(?i)ALLOW|AUTORISER|ACCEPTER|WHILE USING THE APP|LORSQUE VOUS UTILISEZ L'APPLI"))
-            var tries = 0
-            var clicks = 0
-            while (allowButton.exists() && tries < 10) {
-                allowButton.click()
-                clicks += 1
-                tries++
-                // Wait a bit for the next one
-                Thread.sleep(1000)
-                allowButton =
-                    device.findObject(UiSelector().textMatches("(?i)ALLOW|AUTORISER|ACCEPTER|WHILE USING THE APP|LORSQUE VOUS UTILISEZ L'APPLI"))
-            }
-        } catch (e: Exception) {
-            // If the view is not found, permissions might already be granted
-        }
-
-        // Make sure at least an account is connected
-        try {
-            onView(withId(R.id.login_title)).check(matches(isDisplayed()))
-            val username = "dummy_account"
-            onView(withId(R.id.sip_identity)).perform(replaceText(username))
-            val password = "3V3ee@dummy!"
-            onView(withId(R.id.password)).perform(replaceText(password))
-            onView(withId(R.id.login)).perform(click())
-
-            onView(withId(R.id.history_list)).check(matches(isDisplayed()))
-
-            navigateToContactsList()
-        } catch (e: Exception) {
-            // If the view is not found, an account might already be configured
-        }
+        navigateToContactsList()
     }
 
     @After
-    fun finish() {
+    fun after(scenario: Scenario) {
+        if (!scenario.isFeature("contacts/")) return
+
         Intents.release()
         activityTestRule.finishActivity()
+        clearTestDnsEntries()
     }
 
     // ========== Utility functions ==========
@@ -455,7 +408,7 @@ class ContactsTests {
                 withId(R.id.sip_address_field),
                 withText(sipAddress)
             )
-        )
+        ).check(matches(isDisplayed()))
 
         saveContact()
     }
@@ -590,24 +543,24 @@ class ContactsTests {
         }
     }
 
-        @When("the user chooses to add address {string} to their contacts with name {string} through {string}")
-        fun userChoosesToAddAddressToContacts(sipAddress: String, contactName: String, origin: String) {
-            // TODO FIXME
-        }
+    @When("the user chooses to add address {string} to their contacts with name {string} through {string}")
+    fun userChoosesToAddAddressToContacts(sipAddress: String, contactName: String, origin: String) {
+        // TODO FIXME
+    }
 
-        @When("the user chooses to add address {string} to their contacts with name {string} from the call history")
-        fun userChoosesToAddAddressToContactsFromTheCallHistory(sipAddress: String, contactName: String) {
-            addContactFromCallLog(sipAddress, contactName)
-        }
+    @When("the user chooses to add address {string} to their contacts with name {string} from the call history")
+    fun userChoosesToAddAddressToContactsFromTheCallHistory(sipAddress: String, contactName: String) {
+        addContactFromCallLog(sipAddress, contactName)
+    }
 
-        // ========== Then steps ==========
+    // ========== Then steps ==========
 
-        @Then("the contact {string} is part of the user address book")
-        fun contactIsPartOfAddressBook(contactName: String) {
-            checkThatContactExists(contactName)
-        }
+    @Then("the contact {string} is part of the user address book")
+    fun contactIsPartOfAddressBook(contactName: String) {
+        checkThatContactExists(contactName)
+    }
 
-        @Then("the contact {string} is no longer part of the user address book")
+    @Then("the contact {string} is no longer part of the user address book")
         fun contactIsNoLongerPartOfAddressBook(contactName: String) {
         navigateToContactsList()
         onView(withText(contactName)).check(doesNotExist())

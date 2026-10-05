@@ -25,7 +25,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/default_text_style_800"
-            android:id="@+id/page_title"
+            android:id="@+id/welcome_page_1_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="55dp"
@@ -49,7 +49,7 @@
             android:textSize="20sp"
             android:gravity="start"
             android:maxLines="6"
-            app:layout_constraintTop_toBottomOf="@id/page_title"
+            app:layout_constraintTop_toBottomOf="@id/welcome_page_1_title"
             app:layout_constraintStart_toEndOf="@id/image"
             app:layout_constraintEnd_toEndOf="parent"/>
 
