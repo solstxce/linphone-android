@@ -20,6 +20,7 @@
 package org.linphone.ui.call
 
 import android.Manifest
+import android.app.Dialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Resources
@@ -29,6 +30,7 @@ import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
 import android.view.Menu
+import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -71,6 +73,8 @@ import org.linphone.ui.call.viewmodel.CurrentCallViewModel
 import org.linphone.ui.call.viewmodel.SharedCallViewModel
 import org.linphone.ui.main.MainActivity
 import org.linphone.utils.AppUtils
+import org.linphone.utils.DialogUtils
+import org.linphone.utils.PasswordDialogModel
 
 @UiThread
 class CallActivity : GenericActivity() {
@@ -87,6 +91,8 @@ class CallActivity : GenericActivity() {
     private var bottomSheetDialog: BottomSheetDialogFragment? = null
 
     private var isPipSupported = false
+
+    private var currentlyDisplayedAuthDialog: Dialog? = null
 
     private val requestCameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -326,6 +332,24 @@ class CallActivity : GenericActivity() {
             }
         }
 
+        coreContext.digestAuthenticationRequestedEvent.observe(this) {
+            it.consume { identity ->
+                try {
+                    if (coreContext.digestAuthInfoPendingPasswordUpdate != null) {
+                        showAuthenticationRequestedDialog(identity)
+                    }
+                } catch (e: WindowManager.BadTokenException) {
+                    Log.e("$TAG Failed to show authentication dialog: $e")
+                }
+            }
+        }
+
+        coreContext.clearAuthenticationRequestDialogEvent.observe(this) {
+            it.consume {
+                currentlyDisplayedAuthDialog?.dismiss()
+            }
+        }
+
         coreContext.refreshMicrophoneMuteStateEvent.observe(this) {
             it.consume {
                 Log.i(
@@ -398,6 +422,9 @@ class CallActivity : GenericActivity() {
 
     override fun onPause() {
         coreContext.enableProximitySensor(false)
+
+        currentlyDisplayedAuthDialog?.dismiss()
+        currentlyDisplayedAuthDialog = null
 
         super.onPause()
 
@@ -615,5 +642,34 @@ class CallActivity : GenericActivity() {
         val modalBottomSheet = ConferenceLayoutMenuDialogFragment(callViewModel.conferenceModel)
         modalBottomSheet.show(supportFragmentManager, ConferenceLayoutMenuDialogFragment.TAG)
         bottomSheetDialog = modalBottomSheet
+    }
+
+    private fun showAuthenticationRequestedDialog(identity: String) {
+        currentlyDisplayedAuthDialog?.dismiss()
+
+        val label = AppUtils.getFormattedString(
+            R.string.account_settings_dialog_invalid_password_message,
+            identity
+        )
+        val model = PasswordDialogModel(label)
+        val dialog = DialogUtils.getAuthRequestedDialog(this, model)
+
+        model.dismissEvent.observe(this) {
+            it.consume {
+                dialog.dismiss()
+            }
+        }
+
+        model.confirmEvent.observe(this) {
+            it.consume { password ->
+                coreContext.postOnCoreThread {
+                    coreContext.updateAuthInfo(password)
+                }
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
+        currentlyDisplayedAuthDialog = dialog
     }
 }
