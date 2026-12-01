@@ -38,6 +38,8 @@ import org.linphone.ui.GenericViewModel
 import org.linphone.utils.AppUtils
 import org.linphone.utils.Event
 import org.linphone.utils.FileUtils
+import org.linphone.utils.LinphoneUtils
+import java.io.File
 
 class HelpViewModel
     @UiThread
@@ -266,6 +268,50 @@ class HelpViewModel
                 } else {
                     Log.e("$TAG Failed to save .linphonerc string as file in cache folder")
                 }
+            }
+        }
+    }
+
+    @UiThread
+    fun exportData() {
+        viewModelScope.launch {
+            Log.i("$TAG Exporting Linphone data")
+            val exportFile = LinphoneUtils.exportLinphoneData()
+            Log.i("$TAG Linphone data zip file created at [${exportFile.absolutePath}]")
+            val path = FileUtils.addContentToMediaStore(exportFile.absolutePath, useLinphoneSubFolder = false, forceDownloadFolder = true)
+            Log.i("$TAG Linphone data zip file exported to public Download folder [$path]")
+
+            if (path.isNotEmpty()) {
+                showFormattedGreenToast(
+                    "Backup saved in Download folder",
+                    R.drawable.check
+                )
+            } else {
+                showFormattedRedToast(
+                    "Failed to created backup",
+                    R.drawable.warning_circle
+                )
+            }
+        }
+    }
+
+    @UiThread
+    fun importData(zipPath: String) {
+        coreContext.postOnCoreThread { core ->
+            Log.i("$TAG Importing Linphone data from file [$zipPath]")
+            val inputFile = File(zipPath)
+            if (inputFile.exists()) {
+                Log.i("$TAG Stopping Core first and destroying config")
+                core.stop()
+
+                viewModelScope.launch {
+                    Log.i("$TAG Core stopped, extracting ZIP file")
+                    LinphoneUtils.restoreLinphoneData(inputFile)
+
+                    // TODO: kill & restart app
+                }
+            } else {
+                Log.e("$TAG Provided Linphone data file doesn't exists!")
             }
         }
     }

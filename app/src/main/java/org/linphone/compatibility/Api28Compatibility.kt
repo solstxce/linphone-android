@@ -75,7 +75,9 @@ class Api28Compatibility {
                 isAudio -> {
                     MediaStore.Audio.Media.getContentUri("external")
                 }
-                else -> Uri.EMPTY
+                else -> {
+                    MediaStore.Downloads.getContentUri("external")
+                }
             }
         }
 

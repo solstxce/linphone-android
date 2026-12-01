@@ -15,6 +15,9 @@
             name="sdkVersionClickListener"
             type="View.OnClickListener" />
         <variable
+            name="importDataClickListener"
+            type="View.OnClickListener" />
+        <variable
             name="viewModel"
             type="org.linphone.ui.main.help.viewmodel.HelpViewModel" />
     </data>
@@ -335,6 +338,46 @@
                         app:layout_constraintStart_toStartOf="@id/info_section"
                         app:layout_constraintTop_toBottomOf="@id/info_section"
                         app:layout_constraintBottom_toBottomOf="parent"/>
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        style="@style/tertiary_button_label_style"
+                        android:id="@+id/export_data"
+                        android:onClick="@{() -> viewModel.exportData()}"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/tertiary_button_background"
+                        android:gravity="center"
+                        android:text="@string/help_troubleshooting_export_linphone_data"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        bind:ignore="MissingConstraints"/>
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        style="@style/tertiary_button_label_style"
+                        android:id="@+id/import_data"
+                        android:onClick="@{importDataClickListener}"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/tertiary_button_background"
+                        android:gravity="center"
+                        android:text="@string/help_troubleshooting_import_linphone_data"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        bind:ignore="MissingConstraints" />
+
+                    <androidx.constraintlayout.helper.widget.Flow
+                        android:id="@+id/data_flow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginTop="20dp"
+                        app:flow_wrapMode="chain"
+                        app:flow_horizontalGap="16dp"
+                        app:flow_verticalGap="10dp"
+                        app:flow_horizontalStyle="spread_inside"
+                        app:constraint_referenced_ids="export_data, import_data"
+                        app:layout_constraintStart_toStartOf="@id/info_section"
+                        app:layout_constraintTop_toBottomOf="@id/show_config_file" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

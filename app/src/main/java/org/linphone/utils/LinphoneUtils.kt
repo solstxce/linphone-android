@@ -61,6 +61,7 @@ import org.linphone.core.tools.Log
 import org.linphone.ui.call.CallActivity
 import org.linphone.ui.main.contacts.model.ContactAvatarModel
 import org.linphone.ui.main.model.isEndToEndEncryptionMandatory
+import java.io.File
 
 class LinphoneUtils {
     companion object {
@@ -883,6 +884,35 @@ class LinphoneUtils {
             }
 
             return null
+        }
+
+        suspend fun exportLinphoneData(): File {
+            val appDirectory = coreContext.context.filesDir
+            val imagesDirectory = FileUtils.getFileStorageDir(isPicture = true)
+            val recordingsDirectory = FileUtils.getFileStorageDir(isRecording = true)
+            val filesToSave = listOf(
+                File(appDirectory, ".linphonerc"),
+                File(appDirectory, "call-history.db"),
+                File(appDirectory, "friends.db"),
+                File(appDirectory, "linphone.db"),
+                File(appDirectory, "linphonerc"),
+                File(appDirectory, "x3dh.c25519.sqlite3"),
+                File(appDirectory, "zrtp-secrets.db"),
+                imagesDirectory,
+                recordingsDirectory
+            )
+
+            val backupZip = FileUtils.getFileStorageCacheDir("linphone_backup.zip", true)
+            Log.i("$TAG Starting Linphone data backup into file [${backupZip.absolutePath}]")
+            FileUtils.zipFiles(backupZip, filesToSave)
+            Log.i("$TAG Backup is done")
+            return backupZip
+        }
+
+        suspend fun restoreLinphoneData(backupFile: File) {
+            Log.i("$TAG Starting Linphone data restore from file [$backupFile]")
+            val appDirectory = coreContext.context.filesDir
+            FileUtils.unzipFile(backupFile, appDirectory)
         }
     }
 }

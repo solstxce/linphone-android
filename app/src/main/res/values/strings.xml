@@ -251,6 +251,8 @@
     <string name="help_troubleshooting_debug_logs_cleaned_toast_message">Debug logs have been cleaned</string>
     <string name="help_troubleshooting_debug_logs_upload_error_toast_message">Failed to upload debug logs</string>
     <string name="help_troubleshooting_show_config_file">Show configuration</string>
+    <string name="help_troubleshooting_export_linphone_data">Backup &appName; data</string>
+    <string name="help_troubleshooting_import_linphone_data">Restore &appName; data</string>
 
     <!-- App & SDK settings -->
     <string name="settings_title">Settings</string>

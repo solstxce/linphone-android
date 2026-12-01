@@ -49,7 +49,11 @@ class Api29Compatibility {
                         MediaStore.VOLUME_EXTERNAL_PRIMARY
                     )
                 }
-                else -> Uri.EMPTY
+                else -> {
+                    MediaStore.Downloads.getContentUri(
+                        MediaStore.VOLUME_EXTERNAL_PRIMARY
+                    )
+                }
             }
         }
 

@@ -25,8 +25,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import kotlinx.coroutines.launch
 import org.linphone.R
 import org.linphone.core.tools.Log
 import org.linphone.databinding.HelpDebugFragmentBinding
@@ -37,11 +40,35 @@ import org.linphone.ui.main.MainActivity
 import org.linphone.ui.main.fragment.GenericMainFragment
 import org.linphone.ui.main.help.viewmodel.HelpViewModel
 import org.linphone.utils.AppUtils
+import org.linphone.utils.FileUtils
 
 class DebugFragment : GenericMainFragment() {
+    companion object {
+        private const val TAG = "[Debug Fragment]"
+    }
+
     private lateinit var binding: HelpDebugFragmentBinding
 
     private lateinit var viewModel: HelpViewModel
+
+    private val pickZipFile = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { document ->
+        if (document != null) {
+            Log.i("$TAG File picker returned file path [$document]")
+            lifecycleScope.launch {
+                val path = FileUtils.getFilePath(requireContext(), document, false).orEmpty()
+                if (path.isNotEmpty()) {
+                    Log.i("$TAG Resolved file path is [$path]")
+                    viewModel.importData(path)
+                } else {
+                    Log.e("$TAG Failed to resolve picked file path!")
+                }
+            }
+        } else {
+            Log.e("$TAG File picker returned a null file path!")
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -76,6 +103,15 @@ class DebugFragment : GenericMainFragment() {
             val label = getString(R.string.help_troubleshooting_sdk_version_title)
             val value = viewModel.sdkVersion.value.orEmpty()
             AppUtils.copyToClipboard(requireContext(), label, value)
+        }
+
+        binding.setImportDataClickListener {
+            try {
+                Log.i("$TAG Opening file picker, configured to only allow for ZIP files")
+                pickZipFile.launch(arrayOf("application/zip"))
+            } catch (anfe: ActivityNotFoundException) {
+                Log.e("$TAG Can't open file picker: $anfe")
+            }
         }
 
         viewModel.debugLogsCleanedEvent.observe(viewLifecycleOwner) {
@@ -118,7 +154,7 @@ class DebugFragment : GenericMainFragment() {
                         )
                     )
                 } catch (ex: ActivityNotFoundException) {
-                    Log.e(ex)
+                    Log.e("$TAG Can't open app picker: $ex")
                 }
             }
         }

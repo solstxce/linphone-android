@@ -35,6 +35,7 @@ import android.webkit.MimeTypeMap
 import androidx.annotation.AnyThread
 import androidx.annotation.UiThread
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
@@ -42,13 +43,17 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.util.Locale
+import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.R
 import org.linphone.compatibility.Compatibility
 import org.linphone.core.tools.Log
-import androidx.core.net.toUri
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class FileUtils {
     enum class MimeType {
@@ -564,15 +569,15 @@ class FileUtils {
             return name
         }
 
-        suspend fun addContentToMediaStore(path: String): String {
+        suspend fun addContentToMediaStore(path: String, useLinphoneSubFolder: Boolean = true, forceDownloadFolder: Boolean = false): String {
             if (path.isEmpty()) {
                 Log.e("$TAG No file path to export to MediaStore!")
                 return ""
             }
 
-            val isImage = isExtensionImage(path)
-            val isVideo = isExtensionVideo(path)
-            val isAudio = isExtensionAudio(path)
+            val isImage = !forceDownloadFolder && isExtensionImage(path)
+            val isVideo = !forceDownloadFolder && isExtensionVideo(path)
+            val isAudio = !forceDownloadFolder && isExtensionAudio(path)
 
             val directory = when {
                 isImage -> Environment.DIRECTORY_PICTURES
@@ -582,7 +587,11 @@ class FileUtils {
             }
 
             val appName = AppUtils.getString(R.string.app_name)
-            val relativePath = "$directory/$appName"
+            val relativePath = if (useLinphoneSubFolder) {
+                "$directory/$appName"
+            } else {
+                directory
+            }
             val fileName = getNameFromFilePath(path)
             val extension = getExtensionFromFileName(fileName)
             val mime = getMimeTypeFromExtension(extension)
@@ -639,7 +648,22 @@ class FileUtils {
                         MediaStore.Audio.Media.IS_PENDING
                     )
                 }
-                else -> ""
+                else -> {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                        put(MediaStore.Downloads.MIME_TYPE, mime)
+                        put(MediaStore.Downloads.RELATIVE_PATH, relativePath)
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                    val collection = Compatibility.getMediaCollectionUri()
+                    addContentValuesToCollection(
+                        context,
+                        path,
+                        collection,
+                        values,
+                        MediaStore.Downloads.IS_PENDING
+                    )
+                }
             }
 
             if (mediaStoreFilePath.isNotEmpty()) {
@@ -678,6 +702,105 @@ class FileUtils {
                 Log.e("$TAG Exception: $e")
             }
             return ""
+        }
+
+        suspend fun unzipFile(inputZipFile: File, targetDirectory: File) {
+            withContext(Dispatchers.IO) {
+                if (!targetDirectory.exists()) {
+                    targetDirectory.mkdirs()
+                }
+                val canonicalTargetDirPath = targetDirectory.canonicalPath
+
+                ZipInputStream(BufferedInputStream(FileInputStream(inputZipFile))).use { file ->
+                    var entry = file.nextEntry
+                    while (entry != null) {
+                        val outFile = File(targetDirectory, entry.name)
+
+                        // Protection against Zip Slip weakness (Path Traversal)
+                        val canonicalOutFilePath = outFile.canonicalPath
+                        if (!canonicalOutFilePath.startsWith(canonicalTargetDirPath + File.separator)) {
+                            throw SecurityException("$TAG Unauthorized ZIP entry: ${entry.name}")
+                        }
+
+                        if (entry.isDirectory) {
+                            Log.i("$TAG Found directory [${outFile.absolutePath}] in ZIP file, creating it")
+                            outFile.mkdirs()
+                        } else {
+                            Log.i("$TAG Found file [${outFile.absolutePath}] in ZIP file, extracting it")
+                            outFile.parentFile?.mkdirs()
+                            FileOutputStream(outFile).use { output ->
+                                file.copyTo(output, bufferSize = 8192)
+                            }
+                        }
+
+                        file.closeEntry()
+                        entry = file.nextEntry
+                    }
+                }
+            }
+        }
+
+        suspend fun zipFiles(outputZipFile: File, sourceFiles: List<File>) {
+            withContext(Dispatchers.IO) {
+                outputZipFile.parentFile?.mkdirs()
+
+                val addedEntries = mutableSetOf<String>()
+                ZipOutputStream(BufferedOutputStream(FileOutputStream(outputZipFile))).use { zipOut ->
+                    sourceFiles.forEach { file ->
+                        if (!file.exists()) return@forEach
+
+                        if (file.isDirectory) {
+                            Log.i("$TAG Found directory [${file.absolutePath}] to store in ZIP file")
+                            val baseParent = file.parentFile ?: file
+                            file.walkTopDown().forEach { child ->
+                                val relativePath = child.relativeTo(baseParent).path.replace(
+                                    File.separatorChar,
+                                    '/'
+                                )
+                                if (child.isDirectory) {
+                                    val dirEntryName = "$relativePath/"
+                                    if (addedEntries.add(dirEntryName)) {
+                                        zipOut.putNextEntry(ZipEntry(dirEntryName))
+                                        zipOut.closeEntry()
+                                    }
+                                } else if (addedEntries.add(relativePath)) {
+                                    addFileToZip(child, relativePath, zipOut)
+                                }
+                            }
+                        } else {
+                            Log.i("$TAG Found file [${file.absolutePath}] to store in ZIP file")
+                            val uniqueName = getUniqueEntryName(file.name, addedEntries)
+                            addedEntries.add(uniqueName)
+                            addFileToZip(file, uniqueName, zipOut)
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun addFileToZip(file: File, entryName: String, zipOut: ZipOutputStream) {
+            zipOut.putNextEntry(ZipEntry(entryName))
+            FileInputStream(file).use { input ->
+                input.copyTo(zipOut, bufferSize = 8192)
+            }
+            zipOut.closeEntry()
+        }
+
+        private fun getUniqueEntryName(originalName: String, existingNames: Set<String>): String {
+            if (originalName !in existingNames) return originalName
+
+            val dotIndex = originalName.lastIndexOf('.')
+            val baseName = if (dotIndex != -1) originalName.substring(0, dotIndex) else originalName
+            val extension = if (dotIndex != -1) originalName.substring(dotIndex) else ""
+
+            var counter = 1
+            var candidate: String
+            do {
+                candidate = "$baseName ($counter)$extension"
+                counter++
+            } while (candidate in existingNames)
+
+            return candidate
         }
     }
 }
