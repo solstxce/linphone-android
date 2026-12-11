@@ -2047,20 +2047,17 @@ class NotificationsManager
         args.putBoolean(ARGUMENTS_CHAT, true)
         args.putString(ARGUMENTS_CONVERSATION_ID, LinphoneUtils.getConversationId(chatRoom))
 
-        // Not using NavDeepLinkBuilder to prevent stacking a ConversationsListFragment above another one
-        return TaskStackBuilder.create(context).run {
-            addNextIntentWithParentStack(
-                Intent(context, MainActivity::class.java).apply {
-                    action = Intent.ACTION_MAIN // Needed as well
-                    putExtras(args) // Need to pass args here for Chat extra
-                }
-            )
-            getPendingIntent(
-                notificationId,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                args // Need to pass args here too for Remote & Local SIP URIs
-            )!!
+        val intent = Intent(context, MainActivity::class.java).apply {
+            action = Intent.ACTION_MAIN // Needed as well
+            putExtras(args) // Need to pass args here for Chat extra
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     @WorkerThread
