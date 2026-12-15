@@ -92,7 +92,7 @@
                     app:tint="?attr/color_main2_500"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/title"/>
+                    app:layout_constraintTop_toBottomOf="@id/register_title"/>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     style="@style/header_style"

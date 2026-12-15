@@ -126,11 +126,11 @@ class WelcomeActivity : GenericActivity() {
         override fun onPageSelected(position: Int) {
             Log.i("$TAG Current page is [$position]")
             if (position == PAGES - 1) {
-                binding.next.text = AppUtils.getString(R.string.start)
-                binding.skip.visibility = View.INVISIBLE
+                binding.welcomeNext.text = AppUtils.getString(R.string.start)
+                binding.welcomeSkip.visibility = View.INVISIBLE
             } else {
-                binding.next.text = AppUtils.getString(R.string.next)
-                binding.skip.visibility = View.VISIBLE
+                binding.welcomeNext.text = AppUtils.getString(R.string.next)
+                binding.welcomeSkip.visibility = View.VISIBLE
             }
         }
     }
